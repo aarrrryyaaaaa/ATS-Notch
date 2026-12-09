@@ -158,15 +158,17 @@ public sealed partial class AppNotificationService
             RuntimeLog.Warn(LogTag, $"WPN FileSystemWatcher unavailable: {ex.Message}");
         }
 
+        long lastStamp = 0;
         try
         {
             while (!ct.IsCancellationRequested)
             {
+                bool signaled = false;
                 try
                 {
-                    await pulse.WaitAsync(TimeSpan.FromMilliseconds(250), ct).ConfigureAwait(false);
-                    // Short coalesce so WAL flush settles before snapshot copy.
-                    await Task.Delay(25, ct).ConfigureAwait(false);
+                    signaled = await pulse.WaitAsync(TimeSpan.FromSeconds(3), ct).ConfigureAwait(false);
+                    if (signaled)
+                        await Task.Delay(25, ct).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
                 {
@@ -174,6 +176,9 @@ public sealed partial class AppNotificationService
                 }
 
                 if (!_isEnabledCheck()) continue;
+                long stamp = GetWpnStamp(dbPath);
+                if (!signaled && stamp == lastStamp) continue;
+                lastStamp = stamp;
                 PollWpnDatabase();
             }
         }
@@ -182,6 +187,22 @@ public sealed partial class AppNotificationService
             try { watcher?.Dispose(); } catch { }
             CleanupWpnSnapshotDir();
         }
+    }
+
+    private static long GetWpnStamp(string dbPath)
+    {
+        long stamp = 0;
+        try
+        {
+            var dbInfo = new FileInfo(dbPath);
+            if (dbInfo.Exists)
+                stamp ^= dbInfo.LastWriteTimeUtc.Ticks ^ (dbInfo.Length << 12);
+            var walInfo = new FileInfo(dbPath + "-wal");
+            if (walInfo.Exists)
+                stamp ^= walInfo.LastWriteTimeUtc.Ticks ^ (walInfo.Length << 16);
+        }
+        catch { }
+        return stamp;
     }
 
     private void SeedWpnInitialState()
