@@ -1107,6 +1107,8 @@ public partial class MainWindow : Window
         {
             NotchContainer.Visibility = Visibility.Visible;
             NotchLiveContent.Visibility = Visibility.Hidden;
+            NotchBorder.MinWidth = 0;
+            NotchBorder.MinHeight = 0;
             NotchBorder.BeginAnimation(WidthProperty, MakeAnim(110, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
             NotchBorder.BeginAnimation(HeightProperty, MakeAnim(8, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
             AnimateNotchFade(toOpacity: 0.48, durationMs: NotchHideFadeDurationMs, easeOut: false);
