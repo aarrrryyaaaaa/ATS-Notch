@@ -679,6 +679,11 @@ public partial class MainWindow : Window
         if (_isDebugViewLocked) return;
         if (_isMusicExpanded) CollapseMusicWidget();
         if (_isExpanded) CollapseNotch();
+        if (_isHiddenByFullscreen && _isFullscreenPeek)
+        {
+            _isFullscreenPeek = false;
+            ApplyNotchVisibilityState();
+        }
     }
 
     private bool _cleanedUp;
@@ -1100,8 +1105,8 @@ public partial class MainWindow : Window
         {
             NotchContainer.Visibility = Visibility.Visible;
             NotchLiveContent.Visibility = Visibility.Hidden;
-            NotchBorder.BeginAnimation(WidthProperty, MakeAnim(96, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
-            NotchBorder.BeginAnimation(HeightProperty, MakeAnim(6, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
+            NotchBorder.BeginAnimation(WidthProperty, MakeAnim(110, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
+            NotchBorder.BeginAnimation(HeightProperty, MakeAnim(8, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
             AnimateNotchFade(toOpacity: 0.48, durationMs: NotchHideFadeDurationMs, easeOut: false);
             AnimateNotchSlide(toY: 0, durationMs: NotchHideSlideDurationMs, easeOut: false, onComplete: () =>
             {
