@@ -487,6 +487,7 @@ public partial class MainWindow : Window
 
             if (_settings.EnableHoverExpand && !_isExpanded && !_isAnimating)
             {
+                if (IsSideDockMode() && !NotchWrapper.IsMouseOver) return;
                 ExpandNotch();
             }
             else if (!_settings.EnableHoverExpand && IsCursorInsideCompactThumbnailExitZone())
@@ -2042,8 +2043,12 @@ public partial class MainWindow : Window
         _hoverCollapseTimer.Interval = TimeSpan.FromMilliseconds(_settings.HoverCollapseDelay);
         if (IsSideDockMode())
         {
-            if (!_isExpanded && !_isAnimating && !_isGreetingActive)
-                ExpandNotch();
+            if (!_isExpanded && !_isAnimating && !_isGreetingActive && _settings.EnableHoverExpand)
+            {
+                _hoverThumbnailDelayTimer.Stop();
+                _hoverThumbnailDelayTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(_settings.HoverExpandDelay, 260));
+                _hoverThumbnailDelayTimer.Start();
+            }
             return;
         }
         AnimateNotchHover(true);
@@ -2114,11 +2119,13 @@ public partial class MainWindow : Window
 
     private void HoverService_HoverEnter(object? sender, EventArgs e)
     {
+        if (IsSideDockMode()) return;
         Dispatcher.BeginInvoke(new Action(QueueHoverExpand));
     }
 
     private void HoverService_HoverLeave(object? sender, EventArgs e)
     {
+        if (IsSideDockMode()) return;
         Dispatcher.BeginInvoke(new Action(() =>
         {
             _hoverThumbnailDelayTimer.Stop();
