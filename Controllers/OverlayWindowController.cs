@@ -19,6 +19,7 @@ public sealed class OverlayWindowController : IDisposable
     private readonly Action _onClipboardUpdated;
     private HwndSource? _source;
     private bool _displayUpdatePending;
+    private string _dockEdge = "top";
     public Func<System.Windows.Forms.Screen>? TargetScreen { get; set; }
     public Func<bool>? IsZOrderSuspended { get; set; }
 
@@ -82,6 +83,7 @@ public sealed class OverlayWindowController : IDisposable
         var screen = TargetScreen?.Invoke() ?? System.Windows.Forms.Screen.FromHandle(_state.Hwnd);
         double dpiScale = MonitorSelection.GetScale(screen);
         string edge = (dockEdge ?? "top").Trim().ToLowerInvariant();
+        _dockEdge = edge;
         bool isSide = edge is "left" or "right";
         double widthDip = isSide
             ? expandedHeight + 80
@@ -131,6 +133,7 @@ public sealed class OverlayWindowController : IDisposable
     public void ResizeHeight(double heightDip)
     {
         if (!double.IsFinite(heightDip) || heightDip <= 0) throw new ArgumentOutOfRangeException(nameof(heightDip));
+        if (_dockEdge is "left" or "right") return;
         _state.WindowHeight = (int)Math.Round(heightDip * GetDpiScale());
         if (_state.Hwnd == IntPtr.Zero || !_state.HasFixedBounds) _window.Height = heightDip;
         ReassertBounds();

@@ -1116,6 +1116,8 @@ public partial class MainWindow : Window
         {
             NotchContainer.Visibility = Visibility.Visible;
             NotchLiveContent.Visibility = Visibility.Hidden;
+            if (CollapsedContent != null) CollapsedContent.Visibility = Visibility.Collapsed;
+            if (MusicCompactContent != null) MusicCompactContent.Visibility = Visibility.Collapsed;
             NotchBorder.MinWidth = 0;
             NotchBorder.MinHeight = 0;
             var handleCr = MakeNotchCornerRadius(4);
