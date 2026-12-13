@@ -397,8 +397,8 @@ public partial class MainWindow
         ExpandedContent.Opacity = 0;
         ExpandedContent.Effect = null;
         CancelMediaWidthAnimation();
-        ExpandedContent.Width = _expandedWidth - 16;
-        ExpandedContent.Height = _expandedHeight - 10;
+        ExpandedContent.Width = (IsSideDockMode() ? _expandedHeight : _expandedWidth) - 16;
+        ExpandedContent.Height = (IsSideDockMode() ? _expandedWidth : _expandedHeight) - 10;
         ExpandedContent.HorizontalAlignment = HorizontalAlignment.Center;
         ExpandedContent.VerticalAlignment = VerticalAlignment.Top;
         ExpandedContent.UseLayoutRounding = false;

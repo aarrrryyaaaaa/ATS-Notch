@@ -126,8 +126,10 @@ public partial class MainWindow
         _shellState.UpdateExpandedWidth(IsNoWidgetMode, _isLyricsActive, _isMusicExpanded);
         if (MediaRightColumn != null)
             MediaRightColumn.Visibility = IsNoWidgetMode && !_isLyricsActive ? Visibility.Collapsed : Visibility.Visible;
-        ExpandedContent.Width = _expandedWidth - ExpandedContentHorizontalInset;
-        ExpandedContent.Height = _expandedHeight - ExpandedContentVerticalInset;
+        double contentW = IsSideDockMode() ? _expandedHeight : _expandedWidth;
+        double contentH = IsSideDockMode() ? _expandedWidth : _expandedHeight;
+        ExpandedContent.Width = Math.Max(0, contentW - ExpandedContentHorizontalInset);
+        ExpandedContent.Height = Math.Max(0, contentH - ExpandedContentVerticalInset);
 
         double restY = ExpandedContentRestY;
         ExpandedContent.RenderTransform = restY != 0 ? new TranslateTransform(0, restY) : null;
@@ -561,8 +563,10 @@ public partial class MainWindow
         _shellState.UpdateExpandedWidth(IsNoWidgetMode, _isLyricsActive, _isMusicExpanded);
         if (MediaRightColumn != null)
             MediaRightColumn.Visibility = IsNoWidgetMode && !_isLyricsActive ? Visibility.Collapsed : Visibility.Visible;
-        ExpandedContent.Width = _expandedWidth - ExpandedContentHorizontalInset;
-        ExpandedContent.Height = _expandedHeight - ExpandedContentVerticalInset;
+        double contentW = IsSideDockMode() ? _expandedHeight : _expandedWidth;
+        double contentH = IsSideDockMode() ? _expandedWidth : _expandedHeight;
+        ExpandedContent.Width = Math.Max(0, contentW - ExpandedContentHorizontalInset);
+        ExpandedContent.Height = Math.Max(0, contentH - ExpandedContentVerticalInset);
         PrepareExpandedContentLayoutForReveal();
     }
 
@@ -1176,6 +1180,7 @@ public partial class MainWindow
 
         double targetWidth = _expandedWidth;
         double targetHeight = _expandedHeight;
+        bool isSide = IsSideDockMode();
 
         if (effectiveTarget == VNotch.Models.NotchView.Timer)
         {
@@ -1192,11 +1197,13 @@ public partial class MainWindow
         {
             if (!switchingExpandedViews) VNotch.Presenters.NotchContentTransitionPresenter.ClearTransformAndEffects(SecondaryContent);
             targetWidth = ClipboardTrayWidth;
-            targetHeight = ClipboardTrayHeight;
-            SecondaryContent.Width = targetWidth - SecondaryContent.Margin.Left - SecondaryContent.Margin.Right;
+            targetHeight = isSide ? Math.Max(340, ClipboardTrayHeight) : ClipboardTrayHeight;
+            double secW = isSide ? targetHeight : targetWidth;
+            double secH = isSide ? targetWidth : targetHeight;
+            SecondaryContent.Width = Math.Max(0, secW - SecondaryContent.Margin.Left - SecondaryContent.Margin.Right);
             // Lay out the tray at its destination size. The shell's rounded clip
             // reveals it while expanding, without remeasuring every card each frame.
-            SecondaryContent.Height = targetHeight - SecondaryContent.Margin.Top - SecondaryContent.Margin.Bottom;
+            SecondaryContent.Height = Math.Max(0, secH - SecondaryContent.Margin.Top - SecondaryContent.Margin.Bottom);
             SecondaryContent.VerticalAlignment = VerticalAlignment.Top;
             if (targetHeight > currentHeight)
                 ResizeHostWindowHeight(targetHeight);
@@ -1206,8 +1213,9 @@ public partial class MainWindow
         else if (effectiveTarget == VNotch.Models.NotchView.Camera)
         {
             targetWidth = CameraViewWidth;
-            targetHeight = CameraViewHeight;
-            CameraContent.Width = targetWidth - CameraContent.Margin.Left - CameraContent.Margin.Right;
+            targetHeight = isSide ? Math.Max(340, CameraViewHeight) : CameraViewHeight;
+            double camW = isSide ? targetHeight : targetWidth;
+            CameraContent.Width = Math.Max(0, camW - CameraContent.Margin.Left - CameraContent.Margin.Right);
             if (targetHeight > currentHeight)
                 ResizeHostWindowHeight(targetHeight);
             UpdateNavIconsActiveState();
@@ -1218,10 +1226,13 @@ public partial class MainWindow
                 VNotch.Presenters.NotchContentTransitionPresenter.ClearTransformAndEffects(PrayerContent);
             targetWidth = PrayerViewWidth;
             targetHeight = MeasurePrayerViewHeight();
+            if (isSide) targetHeight = Math.Max(340, targetHeight);
             if (PrayerContent != null)
             {
-                PrayerContent.Width = targetWidth - PrayerContent.Margin.Left - PrayerContent.Margin.Right;
-                PrayerContent.Height = System.Math.Max(0, targetHeight - PrayerContent.Margin.Top - PrayerContent.Margin.Bottom);
+                double prayW = isSide ? targetHeight : targetWidth;
+                double prayH = isSide ? targetWidth : targetHeight;
+                PrayerContent.Width = Math.Max(0, prayW - PrayerContent.Margin.Left - PrayerContent.Margin.Right);
+                PrayerContent.Height = Math.Max(0, prayH - PrayerContent.Margin.Top - PrayerContent.Margin.Bottom);
             }
             if (targetHeight > currentHeight)
                 ResizeHostWindowHeight(targetHeight);
@@ -1233,10 +1244,13 @@ public partial class MainWindow
                 VNotch.Presenters.NotchContentTransitionPresenter.ClearTransformAndEffects(AiUsageContent);
             targetWidth = AiUsageViewWidth;
             targetHeight = MeasureAiUsageViewHeight();
+            if (isSide) targetHeight = Math.Max(340, targetHeight);
             if (AiUsageContent != null)
             {
-                AiUsageContent.Width = targetWidth - AiUsageContent.Margin.Left - AiUsageContent.Margin.Right;
-                AiUsageContent.Height = System.Math.Max(0, targetHeight - AiUsageContent.Margin.Top - AiUsageContent.Margin.Bottom);
+                double aiW = isSide ? targetHeight : targetWidth;
+                double aiH = isSide ? targetWidth : targetHeight;
+                AiUsageContent.Width = Math.Max(0, aiW - AiUsageContent.Margin.Left - AiUsageContent.Margin.Right);
+                AiUsageContent.Height = Math.Max(0, aiH - AiUsageContent.Margin.Top - AiUsageContent.Margin.Bottom);
             }
             if (targetHeight > currentHeight)
                 ResizeHostWindowHeight(targetHeight);
@@ -1245,17 +1259,18 @@ public partial class MainWindow
         else if (effectiveTarget == VNotch.Models.NotchView.AudioMixer)
         {
             if (!switchingExpandedViews) VNotch.Presenters.NotchContentTransitionPresenter.ClearTransformAndEffects(AudioContent);
+            targetWidth = _audioViewWidth;
+            targetHeight = _audioViewHeight > 0 ? _audioViewHeight : _audioViewMaxHeight;
+            if (isSide) targetHeight = Math.Max(340, targetHeight);
             if (AudioScrollViewer != null)
             {
                 VNotch.Presenters.NotchContentTransitionPresenter.ClearTransformAndEffects(AudioScrollViewer);
                 AudioScrollViewer.BeginAnimation(OpacityProperty, null);
                 AudioScrollViewer.Visibility = Visibility.Visible;
                 AudioScrollViewer.Opacity = 1;
+                AudioScrollViewer.Width = Math.Max(0, (isSide ? targetHeight : targetWidth) - 38);
             }
             AudioContent.PrepareForEntrance();
-
-            targetWidth = _audioViewWidth;
-            targetHeight = _audioViewHeight > 0 ? _audioViewHeight : _audioViewMaxHeight;
             if (targetHeight > currentHeight)
                 ResizeHostWindowHeight(targetHeight);
             UpdateNavIconsActiveState();

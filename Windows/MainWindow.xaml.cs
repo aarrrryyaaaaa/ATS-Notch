@@ -1346,8 +1346,15 @@ public partial class MainWindow : Window
     {
         _collapsedWidth = GetCollapsedWidth();
         _collapsedHeight = GetCollapsedHeight();
-        _expandedHeight = _settings.EnableDynamicIslandMode ? 154 : 147;
-        if (SecondaryContent != null) SecondaryContent.Width = Math.Max(0, ClipboardTrayWidth - 16);
+        _expandedHeight = IsSideDockMode()
+            ? 340
+            : (_settings.EnableDynamicIslandMode ? 154 : 147);
+        if (SecondaryContent != null)
+        {
+            SecondaryContent.Width = IsSideDockMode()
+                ? Math.Max(0, 340 - SecondaryContent.Margin.Left - SecondaryContent.Margin.Right)
+                : Math.Max(0, ClipboardTrayWidth - 16);
+        }
     }
 
     private void PositionAtTop()
