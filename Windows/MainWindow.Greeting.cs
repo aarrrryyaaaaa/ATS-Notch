@@ -51,8 +51,10 @@ public partial class MainWindow
         NotchBorder.Width = _collapsedWidth;
         NotchBorder.Height = _collapsedHeight;
 
-        var widthAnim = MakeAnim(_expandedWidth, _dur600, _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps);
-        var heightAnim = MakeAnim(_expandedHeight, _dur600, _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps);
+        double greetingWidth = Math.Max(_collapsedWidth + 60, _expandedWidth * 0.65);
+        double greetingHeight = Math.Max(_collapsedHeight + 48, _expandedHeight * 0.65);
+        var widthAnim = MakeAnim(greetingWidth, _dur600, _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps);
+        var heightAnim = MakeAnim(greetingHeight, _dur600, _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps);
 
         AnimateCornerRadius(_cornerRadiusExpanded, TimeSpan.FromMilliseconds(400));
 

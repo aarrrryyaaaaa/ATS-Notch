@@ -1045,17 +1045,21 @@ public partial class MainWindow : Window
     private double NotchVisibilitySlideDistance =>
         (NotchBorder.ActualHeight > 0 ? NotchBorder.ActualHeight : _collapsedHeight) + 10;
 
+    private bool _isFullscreenPeek;
+
     private void ApplyNotchVisibilityState()
     {
         if (NotchContainer == null) return;
 
         bool shouldBeVisible = IsEffectivelyNotchVisible;
-        _transitionCoordinator.SetEffectivelyVisible(shouldBeVisible, "ApplyNotchVisibilityState");
+        bool effectiveVisible = shouldBeVisible || (_isNotchVisible && _isHiddenByFullscreen && _isFullscreenPeek);
+        bool translucentFullscreen = !effectiveVisible && _isNotchVisible && _isHiddenByFullscreen;
+        _transitionCoordinator.SetEffectivelyVisible(effectiveVisible || translucentFullscreen, "ApplyNotchVisibilityState");
 
-        if (shouldBeVisible == _fullscreenSlideVisible && !_isFullscreenSlideAnimating) return;
+        if (effectiveVisible == _fullscreenSlideVisible && !translucentFullscreen && !_isFullscreenSlideAnimating) return;
 
         int gen = ++_fullscreenSlideGeneration;
-        _fullscreenSlideVisible = shouldBeVisible;
+        _fullscreenSlideVisible = effectiveVisible;
         _isFullscreenSlideAnimating = true;
 
         double slideDistance = NotchVisibilitySlideDistance;
@@ -1068,7 +1072,7 @@ public partial class MainWindow : Window
         NotchContainerTranslate.Y = currentY;
         NotchContainer.Opacity = currentOpacity;
 
-        if (shouldBeVisible)
+        if (effectiveVisible)
         {
             NotchContainer.Visibility = Visibility.Visible;
             if (wasCollapsed || currentY > 0 || currentY < -slideDistance)
@@ -1078,6 +1082,16 @@ public partial class MainWindow : Window
             }
             AnimateNotchFade(toOpacity: 1, durationMs: NotchRevealFadeDurationMs, easeOut: true);
             AnimateNotchSlide(toY: 0, durationMs: NotchRevealSlideDurationMs, easeOut: true, onComplete: () =>
+            {
+                if (gen != _fullscreenSlideGeneration) return;
+                _isFullscreenSlideAnimating = false;
+            });
+        }
+        else if (translucentFullscreen)
+        {
+            NotchContainer.Visibility = Visibility.Visible;
+            AnimateNotchFade(toOpacity: 0.22, durationMs: NotchHideFadeDurationMs, easeOut: false);
+            AnimateNotchSlide(toY: 0, durationMs: NotchHideSlideDurationMs, easeOut: false, onComplete: () =>
             {
                 if (gen != _fullscreenSlideGeneration) return;
                 _isFullscreenSlideAnimating = false;
@@ -1882,6 +1896,11 @@ public partial class MainWindow : Window
     }
     private void NotchWrapper_MouseEnter(object sender, MouseEventArgs e)
     {
+        if (_isHiddenByFullscreen && !_isFullscreenPeek)
+        {
+            _isFullscreenPeek = true;
+            ApplyNotchVisibilityState();
+        }
         _hoverCollapseTimer.Stop();
         _hoverCollapseTimer.Interval = TimeSpan.FromMilliseconds(_settings.HoverCollapseDelay);
         AnimateNotchHover(true);
@@ -1890,6 +1909,11 @@ public partial class MainWindow : Window
 
     private void NotchWrapper_MouseLeave(object sender, MouseEventArgs e)
     {
+        if (_isFullscreenPeek && !_isExpanded && !_isMusicExpanded)
+        {
+            _isFullscreenPeek = false;
+            ApplyNotchVisibilityState();
+        }
         if (IsScreenCaptureActive)
         {
             _hoverCollapseTimer.Stop();
