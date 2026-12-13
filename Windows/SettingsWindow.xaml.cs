@@ -274,6 +274,8 @@ public partial class SettingsWindow : Window
         InteractionSoundVolumeSlider.Value = _settings.InteractionSoundVolume * 100;
         UpdateInteractionSoundControls();
         SelectNotificationSoundTheme(_settings.NotificationSoundTheme);
+        SelectNotchDockEdge(_settings.DockEdge);
+        AutoHideWhenIdleCheck.IsChecked = _settings.AutoHideWhenIdle;
         KeyboardRgbSpectrumCheck.IsChecked = _settings.EnableKeyboardRgbSpectrum;
         SelectKeyboardRgbMode(_settings.KeyboardRgbMode);
         SelectKeyboardRgbPalette(_settings.KeyboardRgbPalette);

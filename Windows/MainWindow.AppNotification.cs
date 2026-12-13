@@ -34,15 +34,8 @@ public partial class MainWindow
 
     private void InitializeAppNotificationBanner()
     {
-        NotificationSoundService.ApplyTheme(_settings.NotificationSoundTheme, force: true);
-        _appNotificationService = new AppNotificationService(() => !_cleanedUp && _settings.ShowSystemNotifications);
-        _appNotificationService.NotificationReceived += OnAppNotificationReceived;
-        _appNotificationService.Start();
-
-        _windowsToastSuppressor = new WindowsToastSuppressor(
-            Dispatcher,
-            () => !_cleanedUp && _settings.ShowSystemNotifications && _settings.HideWindowsToastBanners);
-        _windowsToastSuppressor.Start();
+        // Notifications disabled in ATS-Notch v1.2.0 so Windows/Windhawk handles all notifications cleanly.
+        return;
     }
 
     private void ScheduleQueuedNotificationRetry()
@@ -98,6 +91,12 @@ public partial class MainWindow
         => PresentAppNotificationBanner(notification, isQuotaAlert: false);
 
     private void PresentAppNotificationBanner(AppNotificationInfo? notification, bool isQuotaAlert,
+        System.Collections.Generic.IReadOnlyList<VNotch.Services.AiUsage.AiQuotaAlert>? quotaAlerts = null)
+    {
+        return;
+    }
+
+    private void PresentAppNotificationBannerLegacy(AppNotificationInfo? notification, bool isQuotaAlert,
         System.Collections.Generic.IReadOnlyList<VNotch.Services.AiUsage.AiQuotaAlert>? quotaAlerts = null)
     {
         if (notification == null || _cleanedUp || (!isQuotaAlert && !_settings.ShowSystemNotifications)) return;

@@ -142,9 +142,12 @@ public partial class MainWindow
             _notchManager.UpdateSettings(_settings);
         }
 
-        if (monitorChanged)
+        if (monitorChanged ||
+            !string.Equals(oldSettings.DockEdge, newSettings.DockEdge, StringComparison.OrdinalIgnoreCase) ||
+            oldSettings.AutoHideWhenIdle != newSettings.AutoHideWhenIdle)
         {
             PositionAtTop();
+            ApplyNotchVisibilityState();
         }
 
         // Forward every settings snapshot. SpotlightController owns change detection,

@@ -563,6 +563,9 @@ public partial class SettingsWindow
         snapshot.EnableInteractionSounds = InteractionSoundsCheck.IsChecked == true;
         snapshot.InteractionSoundVolume = InteractionSoundVolumeSlider.Value / 100;
         snapshot.NotificationSoundTheme = GetSelectedNotificationSoundTheme();
+        snapshot.DockEdge = GetSelectedNotchDockEdge();
+        snapshot.AutoHideWhenIdle = AutoHideWhenIdleCheck?.IsChecked ?? true;
+        snapshot.ShowSystemNotifications = false;
         snapshot.EnableKeyboardRgbSpectrum = KeyboardRgbSpectrumCheck.IsChecked == true;
         snapshot.KeyboardRgbPalette = GetSelectedKeyboardRgbPalette();
         snapshot.KeyboardRgbMode = GetSelectedKeyboardRgbMode();

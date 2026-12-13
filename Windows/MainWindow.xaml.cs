@@ -679,12 +679,21 @@ public partial class MainWindow : Window
         if (_isDebugViewLocked) return;
         if (_isMusicExpanded) CollapseMusicWidget();
         if (_isExpanded) CollapseNotch();
-        if (_isHiddenByFullscreen && _isFullscreenPeek)
+        if (ShouldUseAutoHideHandle() && _isFullscreenPeek)
         {
             _isFullscreenPeek = false;
             ApplyNotchVisibilityState();
         }
     }
+
+    private bool IsSideDockMode()
+    {
+        string edge = (_settings.DockEdge ?? "right").Trim().ToLowerInvariant();
+        return edge is "left" or "right";
+    }
+
+    private bool ShouldUseAutoHideHandle()
+        => _isHiddenByFullscreen || _settings.AutoHideWhenIdle || IsSideDockMode();
 
     private bool _cleanedUp;
     private System.Drawing.Icon? _ownedTrayIcon;
@@ -1056,9 +1065,11 @@ public partial class MainWindow : Window
     {
         if (NotchContainer == null) return;
 
-        bool shouldBeVisible = IsEffectivelyNotchVisible;
-        bool effectiveVisible = shouldBeVisible || (_isNotchVisible && _isHiddenByFullscreen && _isFullscreenPeek);
-        bool translucentFullscreen = !effectiveVisible && _isNotchVisible && _isHiddenByFullscreen;
+        bool autoHideMode = ShouldUseAutoHideHandle();
+        bool isSideMode = IsSideDockMode();
+        bool shouldBeVisible = _isNotchVisible && !autoHideMode;
+        bool effectiveVisible = shouldBeVisible || (_isNotchVisible && autoHideMode && (_isFullscreenPeek || _isExpanded || _isMusicExpanded || _isGreetingActive));
+        bool translucentFullscreen = !effectiveVisible && _isNotchVisible && autoHideMode;
         _transitionCoordinator.SetEffectivelyVisible(effectiveVisible || translucentFullscreen, "ApplyNotchVisibilityState");
 
         if (effectiveVisible && !_isGreetingActive)
@@ -1109,8 +1120,10 @@ public partial class MainWindow : Window
             NotchLiveContent.Visibility = Visibility.Hidden;
             NotchBorder.MinWidth = 0;
             NotchBorder.MinHeight = 0;
-            NotchBorder.BeginAnimation(WidthProperty, MakeAnim(110, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
-            NotchBorder.BeginAnimation(HeightProperty, MakeAnim(8, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
+            double handleW = isSideMode ? 8 : 110;
+            double handleH = isSideMode ? 110 : 8;
+            NotchBorder.BeginAnimation(WidthProperty, MakeAnim(handleW, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
+            NotchBorder.BeginAnimation(HeightProperty, MakeAnim(handleH, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
             AnimateNotchFade(toOpacity: 0.48, durationMs: NotchHideFadeDurationMs, easeOut: false);
             AnimateNotchSlide(toY: 0, durationMs: NotchHideSlideDurationMs, easeOut: false, onComplete: () =>
             {
@@ -1297,7 +1310,27 @@ public partial class MainWindow : Window
     private void PositionAtTop()
     {
         double notchSurfaceWidth = Math.Max(ClipboardTrayWidth, Math.Max(Math.Max(_expandedWidth, _clockViewWidth), _audioViewWidth));
-        _overlayWindow.PositionAtTop(notchSurfaceWidth, MaxExpandedNotchHeight);
+        string edge = (_settings.DockEdge ?? "right").Trim().ToLowerInvariant();
+        _overlayWindow.PositionAtTop(notchSurfaceWidth, MaxExpandedNotchHeight, edge);
+
+        if (NotchContainer != null)
+        {
+            if (edge == "left")
+            {
+                NotchContainer.HorizontalAlignment = HorizontalAlignment.Left;
+                NotchContainer.VerticalAlignment = VerticalAlignment.Center;
+            }
+            else if (edge == "right")
+            {
+                NotchContainer.HorizontalAlignment = HorizontalAlignment.Right;
+                NotchContainer.VerticalAlignment = VerticalAlignment.Center;
+            }
+            else
+            {
+                NotchContainer.HorizontalAlignment = HorizontalAlignment.Center;
+                NotchContainer.VerticalAlignment = VerticalAlignment.Top;
+            }
+        }
 
         // Initialize the global hover/top-edge bounds at startup as well as after
         _notchManager.UpdatePosition();
@@ -1306,6 +1339,7 @@ public partial class MainWindow : Window
         {
             UpdateFullscreenAutoHideState(OverlayWindowController.GetForegroundWindowHandle(), force: true);
         }
+        ApplyNotchVisibilityState();
     }
 
     private void ResetPosition()
@@ -1917,7 +1951,7 @@ public partial class MainWindow : Window
     }
     private void NotchWrapper_MouseEnter(object sender, MouseEventArgs e)
     {
-        if (_isHiddenByFullscreen && !_isFullscreenPeek)
+        if (ShouldUseAutoHideHandle() && !_isFullscreenPeek)
         {
             _isFullscreenPeek = true;
             if (!_isGreetingActive) NotchLiveContent.Visibility = Visibility.Visible;

@@ -213,6 +213,42 @@ public partial class SettingsWindow
         PushKeyboardRgbLive();
     }
 
+    private void SelectNotchDockEdge(string? edge)
+    {
+        if (NotchDockEdgeCombo == null) return;
+        string target = (edge ?? "right").Trim().ToLowerInvariant();
+        foreach (var item in NotchDockEdgeCombo.Items)
+        {
+            if (item is ComboBoxItem cbi && string.Equals(cbi.Tag as string, target, StringComparison.OrdinalIgnoreCase))
+            {
+                NotchDockEdgeCombo.SelectedItem = cbi;
+                return;
+            }
+        }
+        if (NotchDockEdgeCombo.Items.Count > 0) NotchDockEdgeCombo.SelectedIndex = 0;
+    }
+
+    private string GetSelectedNotchDockEdge()
+    {
+        if (NotchDockEdgeCombo?.SelectedItem is ComboBoxItem cbi && cbi.Tag is string tag && !string.IsNullOrWhiteSpace(tag))
+            return tag.Trim().ToLowerInvariant();
+        return "right";
+    }
+
+    private void NotchDockEdge_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isLoadingSettings) return;
+        _settings.DockEdge = GetSelectedNotchDockEdge();
+        PushLivePreview();
+    }
+
+    private void AutoHideWhenIdle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_isLoadingSettings) return;
+        _settings.AutoHideWhenIdle = AutoHideWhenIdleCheck?.IsChecked ?? true;
+        PushLivePreview();
+    }
+
     private void KeyboardRgbMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_isLoadingSettings) return;

@@ -35,6 +35,8 @@ public partial class NotchSettings : IJsonOnDeserialized
     public string KeyboardRgbCustomColor { get; set; } = "#38BDF8";
     private int _keyboardRgbSpeed = 5;
     public int KeyboardRgbSpeed { get => _keyboardRgbSpeed; set => _keyboardRgbSpeed = ClampInt(value, 1, 10); }
+    public string DockEdge { get; set; } = "right";
+    public bool AutoHideWhenIdle { get; set; } = true;
 
     public string LastRunVersion { get; set; } = "";
 
@@ -150,7 +152,7 @@ public partial class NotchSettings : IJsonOnDeserialized
     public int IdleAutoHideDelay { get; set; } = 5000;
 
     public bool ShowMusicNotifications { get; set; } = true;
-    public bool ShowSystemNotifications { get; set; } = true;
+    public bool ShowSystemNotifications { get; set; } = false;
     public bool AutoDismissNotifications { get; set; } = true;
 
     public bool ShowBatteryIndicator { get; set; } = true;

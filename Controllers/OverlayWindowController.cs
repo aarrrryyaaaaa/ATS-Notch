@@ -77,7 +77,7 @@ public sealed class OverlayWindowController : IDisposable
         if (enabled) _window.Activate();
     }
 
-    public void PositionAtTop(double surfaceWidth, double expandedHeight)
+    public void PositionAtTop(double surfaceWidth, double expandedHeight, string dockEdge = "top")
     {
         var screen = TargetScreen?.Invoke() ?? System.Windows.Forms.Screen.FromHandle(_state.Hwnd);
         double dpiScale = MonitorSelection.GetScale(screen);
@@ -91,8 +91,22 @@ public sealed class OverlayWindowController : IDisposable
         var bounds = CalculateCenteredBounds(
             screenLeft, screenWidth, widthDip, heightDip, dpiScale);
 
-        _state.FixedX = bounds.X;
-        _state.FixedY = screen.Bounds.Top;
+        string edge = (dockEdge ?? "top").Trim().ToLowerInvariant();
+        if (edge == "left")
+        {
+            _state.FixedX = screen.Bounds.Left;
+            _state.FixedY = screen.Bounds.Top + Math.Max(0, (screen.Bounds.Height - bounds.Height) / 2);
+        }
+        else if (edge == "right")
+        {
+            _state.FixedX = screen.Bounds.Right - bounds.Width;
+            _state.FixedY = screen.Bounds.Top + Math.Max(0, (screen.Bounds.Height - bounds.Height) / 2);
+        }
+        else
+        {
+            _state.FixedX = bounds.X;
+            _state.FixedY = screen.Bounds.Top;
+        }
         _state.WindowWidth = bounds.Width;
         _state.WindowHeight = bounds.Height;
         _state.HasFixedBounds = true;
