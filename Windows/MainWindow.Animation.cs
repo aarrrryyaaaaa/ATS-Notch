@@ -1282,11 +1282,6 @@ public partial class MainWindow
             AnimateThumbnailExpandOverlay(compactThumbnailRestOffset);
         }
 
-        if (IsSideDockMode())
-        {
-            (targetWidth, targetHeight) = (targetHeight, targetWidth);
-        }
-
         var motion = new VNotch.Models.TransitionMotionConfig(
             Duration: _dur500,
             Easing: _easeAppleOut,
