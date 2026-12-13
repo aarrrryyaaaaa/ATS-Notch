@@ -376,9 +376,7 @@ public partial class MainWindow : Window
         _systemMonitorModule = systemMonitorModule;
         InitializeSystemMonitorPresenter();
 
-        _collapsedWidth = GetCollapsedWidth();
-        _collapsedHeight = GetCollapsedHeight();
-        _expandedHeight = _settings.EnableDynamicIslandMode ? 154 : 147;
+        ApplySideDockDimensions();
         _cornerRadiusCollapsed = GetCollapsedCornerRadius();
 
         _updateTimer = new UiScheduledTimer
@@ -1340,11 +1338,36 @@ public partial class MainWindow : Window
         Math.Max(_clockViewHeight,
         Math.Max(_expandedHeight, _audioViewMaxHeight))));
 
+    private void ApplySideDockDimensions()
+    {
+        if (IsSideDockMode())
+        {
+            _collapsedWidth = 7;
+            _collapsedHeight = 110;
+            _shellState.ExpandedWidth = 320;
+            _expandedHeight = 460;
+            if (SecondaryContent != null) SecondaryContent.Width = 304;
+        }
+        else
+        {
+            _collapsedWidth = GetCollapsedWidth();
+            _collapsedHeight = GetCollapsedHeight();
+            _expandedHeight = _settings.EnableDynamicIslandMode ? 154 : 147;
+            if (SecondaryContent != null) SecondaryContent.Width = Math.Max(0, ClipboardTrayWidth - 16);
+        }
+    }
+
     private void PositionAtTop()
     {
-        double notchSurfaceWidth = Math.Max(ClipboardTrayWidth, Math.Max(Math.Max(_expandedWidth, _clockViewWidth), _audioViewWidth));
+        ApplySideDockDimensions();
+        double notchSurfaceWidth = IsSideDockMode()
+            ? 320
+            : Math.Max(ClipboardTrayWidth, Math.Max(Math.Max(_expandedWidth, _clockViewWidth), _audioViewWidth));
+        double surfaceHeight = IsSideDockMode()
+            ? Math.Max(ClipboardTrayHeight, _expandedHeight)
+            : MaxExpandedNotchHeight;
         string edge = (_settings.DockEdge ?? "right").Trim().ToLowerInvariant();
-        _overlayWindow.PositionAtTop(notchSurfaceWidth, MaxExpandedNotchHeight, edge);
+        _overlayWindow.PositionAtTop(notchSurfaceWidth, surfaceHeight, edge);
 
         if (NotchContainer != null)
         {

@@ -53,11 +53,12 @@ public partial class MainWindow
     {
         get
         {
+            if (IsSideDockMode()) return 320;
             var screen = MonitorSelection.Resolve(_settings);
             return Math.Min(920, Math.Max(420, screen.WorkingArea.Width / MonitorSelection.GetScale(screen) - 80));
         }
     }
-    private const double ClipboardTrayHeight = 268;
+    private double ClipboardTrayHeight => IsSideDockMode() ? 520 : 268;
     private const double CameraViewWidth = 520;
     private const double AiUsageViewWidth = 480;
     private const double CameraViewHeight = 328;
