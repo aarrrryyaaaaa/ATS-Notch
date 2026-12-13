@@ -444,7 +444,9 @@ public partial class MainWindow : Window
         {
             _hoverCollapseTimer.Stop();
             if (IsScreenCaptureActive) return;
-            if (IsKeyboardFocusWithin) return;
+            bool isTypingInBox = System.Windows.Input.Keyboard.FocusedElement is
+                System.Windows.Controls.Primitives.TextBoxBase or System.Windows.Controls.PasswordBox;
+            if (IsSideDockMode() ? isTypingInBox : IsKeyboardFocusWithin) return;
             _hoverCollapseTimer.Interval = TimeSpan.FromMilliseconds(_settings.HoverCollapseDelay);
 
             if (_isDebugViewLocked || (_isSecondaryView && !IsSideDockMode()) || _spotlightMorphSessionActive || _spotlightMorphOwnsNotchVisibility) return;
