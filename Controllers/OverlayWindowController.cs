@@ -86,10 +86,10 @@ public sealed class OverlayWindowController : IDisposable
         _dockEdge = edge;
         bool isSide = edge is "left" or "right";
         double widthDip = isSide
-            ? expandedHeight + 80
+            ? surfaceWidth + 80
             : surfaceWidth + HorizontalPadding;
         double heightDip = isSide
-            ? Math.Min(screen.Bounds.Height / dpiScale, surfaceWidth + HorizontalPadding)
+            ? Math.Min(screen.Bounds.Height / dpiScale, expandedHeight + HorizontalPadding)
             : expandedHeight + 80;
         if (!double.IsFinite(widthDip) || widthDip <= 0) throw new ArgumentOutOfRangeException(nameof(surfaceWidth));
         if (!double.IsFinite(heightDip) || heightDip <= 0) throw new ArgumentOutOfRangeException(nameof(expandedHeight));

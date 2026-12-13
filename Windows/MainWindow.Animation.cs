@@ -1282,6 +1282,11 @@ public partial class MainWindow
             AnimateThumbnailExpandOverlay(compactThumbnailRestOffset);
         }
 
+        if (IsSideDockMode())
+        {
+            (targetWidth, targetHeight) = (targetHeight, targetWidth);
+        }
+
         var motion = new VNotch.Models.TransitionMotionConfig(
             Duration: _dur500,
             Easing: _easeAppleOut,
@@ -2403,8 +2408,8 @@ public partial class MainWindow
             NotchBorder.Width = currentWidth;
             NotchBorder.Height = currentHeight;
 
-            var widthAnim = MakeAnim(currentWidth, _collapsedWidth, _dur500, _easeExpOut6, animFps);
-            var heightAnim = MakeAnim(currentHeight, _collapsedHeight, _dur500, _easeExpOut6, animFps);
+            var widthAnim = MakeAnim(currentWidth, autoHideCollapse ? 110 : _collapsedWidth, _dur500, _easeExpOut6, animFps);
+            var heightAnim = MakeAnim(currentHeight, autoHideCollapse ? 7 : _collapsedHeight, _dur500, _easeExpOut6, animFps);
             heightAnim.Completed += (s, e) => OnCollapseCompleted(generation, wasAudio, contentToShow, suppressCompactThumbnailMotion, animateCompactThumbnailRevealOnCollapse);
 
             NotchBorder.BeginAnimation(WidthProperty, widthAnim);

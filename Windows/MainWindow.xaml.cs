@@ -1364,18 +1364,24 @@ public partial class MainWindow : Window
                 NotchContainer.LayoutTransform = new RotateTransform(-90);
                 NotchContainer.HorizontalAlignment = HorizontalAlignment.Left;
                 NotchContainer.VerticalAlignment = VerticalAlignment.Center;
+                if (NotchLiveContent != null)
+                    NotchLiveContent.LayoutTransform = new RotateTransform(90);
             }
             else if (edge == "right")
             {
                 NotchContainer.LayoutTransform = new RotateTransform(90);
                 NotchContainer.HorizontalAlignment = HorizontalAlignment.Right;
                 NotchContainer.VerticalAlignment = VerticalAlignment.Center;
+                if (NotchLiveContent != null)
+                    NotchLiveContent.LayoutTransform = new RotateTransform(-90);
             }
             else
             {
                 NotchContainer.LayoutTransform = Transform.Identity;
                 NotchContainer.HorizontalAlignment = HorizontalAlignment.Center;
                 NotchContainer.VerticalAlignment = VerticalAlignment.Top;
+                if (NotchLiveContent != null)
+                    NotchLiveContent.LayoutTransform = Transform.Identity;
             }
 
             if (NotchWrapper != null)
