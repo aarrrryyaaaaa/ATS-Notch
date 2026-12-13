@@ -93,7 +93,31 @@ internal static partial class FullscreenDetector
             hideOnExclusive ? (byte)1 : (byte)0,
             hideOnWindowed ? (byte)1 : (byte)0,
             out byte shouldHide);
-        return shouldHide != 0;
+        if (shouldHide != 0) return true;
+
+        if ((!hideOnExclusive && !hideOnWindowed) || hwnd == IntPtr.Zero || hwnd == notchHwnd)
+            return false;
+
+        if (!Win32Interop.IsWindowVisible(hwnd) || Win32Interop.IsIconic(hwnd) || IsWindowCloaked(hwnd))
+            return false;
+
+        vn_fullscreen_is_blocked_class(hwnd, out byte blocked);
+        if (blocked != 0) return false;
+
+        if (!Win32Interop.GetWindowRect(hwnd, out var rect))
+            return false;
+
+        vn_fullscreen_get_window_monitor(hwnd, out IntPtr hMon);
+        if (hMon == IntPtr.Zero) return false;
+
+        var mi = new Win32Interop.MONITORINFO { cbSize = Marshal.SizeOf<Win32Interop.MONITORINFO>() };
+        if (!Win32Interop.GetMonitorInfo(hMon, ref mi))
+            return false;
+
+        return rect.Left <= mi.rcMonitor.Left + 2 &&
+               rect.Top <= mi.rcMonitor.Top + 2 &&
+               rect.Right >= mi.rcMonitor.Right - 2 &&
+               rect.Bottom >= mi.rcMonitor.Bottom - 2;
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
