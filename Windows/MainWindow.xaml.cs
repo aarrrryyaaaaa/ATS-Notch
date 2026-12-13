@@ -1066,7 +1066,7 @@ public partial class MainWindow : Window
         bool autoHideMode = ShouldUseAutoHideHandle();
         bool isSideMode = IsSideDockMode();
         bool shouldBeVisible = _isNotchVisible && !autoHideMode;
-        bool effectiveVisible = shouldBeVisible || (_isNotchVisible && autoHideMode && (_isFullscreenPeek || _isExpanded || _isMusicExpanded || _isGreetingActive));
+        bool effectiveVisible = shouldBeVisible || (_isNotchVisible && autoHideMode && (_isFullscreenPeek || _isExpanded || _isMusicExpanded || _isGreetingActive || _isAnimating));
         bool translucentFullscreen = !effectiveVisible && _isNotchVisible && autoHideMode;
         _transitionCoordinator.SetEffectivelyVisible(effectiveVisible || translucentFullscreen, "ApplyNotchVisibilityState");
 
@@ -2020,7 +2020,7 @@ public partial class MainWindow : Window
 
     private void NotchWrapper_MouseLeave(object sender, MouseEventArgs e)
     {
-        if (_isFullscreenPeek && !_isExpanded && !_isMusicExpanded)
+        if (_isFullscreenPeek && !_isExpanded && !_isMusicExpanded && !_isAnimating)
         {
             _isFullscreenPeek = false;
             ApplyNotchVisibilityState();

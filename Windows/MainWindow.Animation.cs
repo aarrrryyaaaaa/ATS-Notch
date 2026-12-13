@@ -1269,7 +1269,7 @@ public partial class MainWindow
 
         AnimateStatusBarReveal(true);
 
-        NotchBorder.IsHitTestVisible = switchingExpandedViews;
+        NotchBorder.IsHitTestVisible = switchingExpandedViews || IsSideDockMode();
         int animFps = VNotch.Services.AnimationConfig.TargetFps;
 
         var fadeOutAnim = MakeAnim(0, _dur200, _easeQuadOut);
@@ -1310,6 +1310,12 @@ public partial class MainWindow
                 if (result.Status == VNotch.Models.TransitionExecutionStatus.Completed)
                 {
                     OnExpandCompleted(generation, suppressCompactThumbnailMotion, effectiveTarget);
+                }
+                else if (generation == _viewTransitionGeneration && generation == _transitionCoordinator.ActiveTransitionId)
+                {
+                    _isAnimating = false;
+                    NotchBorder.IsHitTestVisible = true;
+                    _transitionCoordinator.CancelTransition(generation, $"ShellAnimation_{result.Status}");
                 }
             });
         }
