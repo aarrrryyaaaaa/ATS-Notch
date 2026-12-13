@@ -82,11 +82,12 @@ public sealed class OverlayWindowController : IDisposable
         var screen = TargetScreen?.Invoke() ?? System.Windows.Forms.Screen.FromHandle(_state.Hwnd);
         double dpiScale = MonitorSelection.GetScale(screen);
         string edge = (dockEdge ?? "top").Trim().ToLowerInvariant();
-        double widthDip = edge is "left" or "right"
-            ? Math.Max(360, surfaceWidth + 40)
+        bool isSide = edge is "left" or "right";
+        double widthDip = isSide
+            ? expandedHeight + 80
             : surfaceWidth + HorizontalPadding;
-        double heightDip = edge is "left" or "right"
-            ? Math.Max(560, expandedHeight + 60)
+        double heightDip = isSide
+            ? Math.Min(screen.Bounds.Height / dpiScale, surfaceWidth + HorizontalPadding)
             : expandedHeight + 80;
         if (!double.IsFinite(widthDip) || widthDip <= 0) throw new ArgumentOutOfRangeException(nameof(surfaceWidth));
         if (!double.IsFinite(heightDip) || heightDip <= 0) throw new ArgumentOutOfRangeException(nameof(expandedHeight));

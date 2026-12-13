@@ -1094,13 +1094,6 @@ public partial class MainWindow : Window
             NotchContainer.Visibility = Visibility.Visible;
             if (!_isGreetingActive)
                 NotchLiveContent.Visibility = Visibility.Visible;
-            if (isSideMode)
-            {
-                string edge = (_settings.DockEdge ?? "right").Trim().ToLowerInvariant();
-                NotchBorder.CornerRadius = edge == "left"
-                    ? new CornerRadius(0, 16, 16, 0)
-                    : new CornerRadius(16, 0, 0, 16);
-            }
             if (!_isExpanded && !_isMusicExpanded && !_isGreetingActive &&
                 (NotchBorder.Width < _collapsedWidth - 5 || NotchBorder.Height < _collapsedHeight - 5))
             {
@@ -1125,18 +1118,12 @@ public partial class MainWindow : Window
             NotchLiveContent.Visibility = Visibility.Hidden;
             NotchBorder.MinWidth = 0;
             NotchBorder.MinHeight = 0;
-            if (isSideMode)
-            {
-                if (LeftEar != null) LeftEar.Visibility = Visibility.Collapsed;
-                if (RightEar != null) RightEar.Visibility = Visibility.Collapsed;
-                if (LeftShadowEar != null) LeftShadowEar.Visibility = Visibility.Collapsed;
-                if (RightShadowEar != null) RightShadowEar.Visibility = Visibility.Collapsed;
-            }
             var handleCr = MakeNotchCornerRadius(4);
             SyncShellCornerRadius(handleCr);
             _glassMaterialPresenter.SyncCornerRadius(handleCr);
-            double handleW = isSideMode ? 7 : 110;
-            double handleH = isSideMode ? 110 : 7;
+            // LayoutTransform rotates NotchContainer by ±90° on left/right, so 110x7 becomes vertical 7x110 automatically!
+            double handleW = 110;
+            double handleH = 7;
             double fromW = double.IsFinite(NotchBorder.ActualWidth) && NotchBorder.ActualWidth > 0 ? NotchBorder.ActualWidth : handleW;
             double fromH = double.IsFinite(NotchBorder.ActualHeight) && NotchBorder.ActualHeight > 0 ? NotchBorder.ActualHeight : handleH;
             NotchBorder.BeginAnimation(WidthProperty, null);
@@ -1340,101 +1327,56 @@ public partial class MainWindow : Window
 
     private void ApplySideDockDimensions()
     {
-        if (IsSideDockMode())
-        {
-            _collapsedWidth = 7;
-            _collapsedHeight = 110;
-            _shellState.ExpandedWidth = 320;
-            _expandedHeight = 460;
-            if (SecondaryContent != null) SecondaryContent.Width = 304;
-        }
-        else
-        {
-            _collapsedWidth = GetCollapsedWidth();
-            _collapsedHeight = GetCollapsedHeight();
-            _expandedHeight = _settings.EnableDynamicIslandMode ? 154 : 147;
-            if (SecondaryContent != null) SecondaryContent.Width = Math.Max(0, ClipboardTrayWidth - 16);
-        }
+        _collapsedWidth = GetCollapsedWidth();
+        _collapsedHeight = GetCollapsedHeight();
+        _expandedHeight = _settings.EnableDynamicIslandMode ? 154 : 147;
+        if (SecondaryContent != null) SecondaryContent.Width = Math.Max(0, ClipboardTrayWidth - 16);
     }
 
     private void PositionAtTop()
     {
         ApplySideDockDimensions();
-        double notchSurfaceWidth = IsSideDockMode()
-            ? 320
-            : Math.Max(ClipboardTrayWidth, Math.Max(Math.Max(_expandedWidth, _clockViewWidth), _audioViewWidth));
-        double surfaceHeight = IsSideDockMode()
-            ? Math.Max(ClipboardTrayHeight, _expandedHeight)
-            : MaxExpandedNotchHeight;
+        double notchSurfaceWidth = Math.Max(ClipboardTrayWidth, Math.Max(Math.Max(_expandedWidth, _clockViewWidth), _audioViewWidth));
         string edge = (_settings.DockEdge ?? "right").Trim().ToLowerInvariant();
-        _overlayWindow.PositionAtTop(notchSurfaceWidth, surfaceHeight, edge);
+        _overlayWindow.PositionAtTop(notchSurfaceWidth, MaxExpandedNotchHeight, edge);
 
         if (NotchContainer != null)
         {
             if (edge == "left")
             {
+                NotchContainer.LayoutTransform = new RotateTransform(-90);
                 NotchContainer.HorizontalAlignment = HorizontalAlignment.Left;
                 NotchContainer.VerticalAlignment = VerticalAlignment.Center;
-                if (NotchWrapper != null)
-                {
-                    NotchWrapper.HorizontalAlignment = HorizontalAlignment.Left;
-                    NotchWrapper.VerticalAlignment = VerticalAlignment.Center;
-                    NotchWrapper.Margin = new Thickness(0);
-                }
-                if (NotchShadowWrapper != null)
-                {
-                    NotchShadowWrapper.HorizontalAlignment = HorizontalAlignment.Left;
-                    NotchShadowWrapper.VerticalAlignment = VerticalAlignment.Center;
-                    NotchShadowWrapper.Margin = new Thickness(0);
-                }
-                if (LeftEar != null) LeftEar.Visibility = Visibility.Collapsed;
-                if (RightEar != null) RightEar.Visibility = Visibility.Collapsed;
-                if (LeftShadowEar != null) LeftShadowEar.Visibility = Visibility.Collapsed;
-                if (RightShadowEar != null) RightShadowEar.Visibility = Visibility.Collapsed;
-                if (NotchBorder != null) NotchBorder.CornerRadius = new CornerRadius(0, 16, 16, 0);
             }
             else if (edge == "right")
             {
+                NotchContainer.LayoutTransform = new RotateTransform(90);
                 NotchContainer.HorizontalAlignment = HorizontalAlignment.Right;
                 NotchContainer.VerticalAlignment = VerticalAlignment.Center;
-                if (NotchWrapper != null)
-                {
-                    NotchWrapper.HorizontalAlignment = HorizontalAlignment.Right;
-                    NotchWrapper.VerticalAlignment = VerticalAlignment.Center;
-                    NotchWrapper.Margin = new Thickness(0);
-                }
-                if (NotchShadowWrapper != null)
-                {
-                    NotchShadowWrapper.HorizontalAlignment = HorizontalAlignment.Right;
-                    NotchShadowWrapper.VerticalAlignment = VerticalAlignment.Center;
-                    NotchShadowWrapper.Margin = new Thickness(0);
-                }
-                if (LeftEar != null) LeftEar.Visibility = Visibility.Collapsed;
-                if (RightEar != null) RightEar.Visibility = Visibility.Collapsed;
-                if (LeftShadowEar != null) LeftShadowEar.Visibility = Visibility.Collapsed;
-                if (RightShadowEar != null) RightShadowEar.Visibility = Visibility.Collapsed;
-                if (NotchBorder != null) NotchBorder.CornerRadius = new CornerRadius(16, 0, 0, 16);
             }
             else
             {
+                NotchContainer.LayoutTransform = Transform.Identity;
                 NotchContainer.HorizontalAlignment = HorizontalAlignment.Center;
                 NotchContainer.VerticalAlignment = VerticalAlignment.Top;
-                if (NotchWrapper != null)
-                {
-                    NotchWrapper.HorizontalAlignment = HorizontalAlignment.Center;
-                    NotchWrapper.VerticalAlignment = VerticalAlignment.Top;
-                }
-                if (NotchShadowWrapper != null)
-                {
-                    NotchShadowWrapper.HorizontalAlignment = HorizontalAlignment.Center;
-                    NotchShadowWrapper.VerticalAlignment = VerticalAlignment.Top;
-                }
-                Visibility earVis = _settings.EnableDynamicIslandMode ? Visibility.Collapsed : Visibility.Visible;
-                if (LeftEar != null) LeftEar.Visibility = earVis;
-                if (RightEar != null) RightEar.Visibility = earVis;
-                if (LeftShadowEar != null) LeftShadowEar.Visibility = earVis;
-                if (RightShadowEar != null) RightShadowEar.Visibility = earVis;
             }
+
+            if (NotchWrapper != null)
+            {
+                NotchWrapper.HorizontalAlignment = HorizontalAlignment.Center;
+                NotchWrapper.VerticalAlignment = VerticalAlignment.Top;
+                NotchWrapper.Margin = new Thickness(0);
+            }
+            if (NotchShadowWrapper != null)
+            {
+                NotchShadowWrapper.HorizontalAlignment = HorizontalAlignment.Center;
+                NotchShadowWrapper.VerticalAlignment = VerticalAlignment.Top;
+            }
+            Visibility earVis = _settings.EnableDynamicIslandMode ? Visibility.Collapsed : Visibility.Visible;
+            if (LeftEar != null) LeftEar.Visibility = earVis;
+            if (RightEar != null) RightEar.Visibility = earVis;
+            if (LeftShadowEar != null) LeftShadowEar.Visibility = earVis;
+            if (RightShadowEar != null) RightShadowEar.Visibility = earVis;
         }
 
         // Initialize the global hover/top-edge bounds at startup as well as after
