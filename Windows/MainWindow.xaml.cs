@@ -1075,6 +1075,12 @@ public partial class MainWindow : Window
         if (effectiveVisible)
         {
             NotchContainer.Visibility = Visibility.Visible;
+            if (!_isExpanded && !_isMusicExpanded && !_isGreetingActive)
+            {
+                NotchLiveContent.Visibility = Visibility.Visible;
+                NotchBorder.BeginAnimation(WidthProperty, MakeAnim(_collapsedWidth, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
+                NotchBorder.BeginAnimation(HeightProperty, MakeAnim(_collapsedHeight, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
+            }
             if (wasCollapsed || currentY > 0 || currentY < -slideDistance)
             {
                 NotchContainerTranslate.Y = -slideDistance;
@@ -1090,7 +1096,10 @@ public partial class MainWindow : Window
         else if (translucentFullscreen)
         {
             NotchContainer.Visibility = Visibility.Visible;
-            AnimateNotchFade(toOpacity: 0.22, durationMs: NotchHideFadeDurationMs, easeOut: false);
+            NotchLiveContent.Visibility = Visibility.Hidden;
+            NotchBorder.BeginAnimation(WidthProperty, MakeAnim(96, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
+            NotchBorder.BeginAnimation(HeightProperty, MakeAnim(6, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
+            AnimateNotchFade(toOpacity: 0.48, durationMs: NotchHideFadeDurationMs, easeOut: false);
             AnimateNotchSlide(toY: 0, durationMs: NotchHideSlideDurationMs, easeOut: false, onComplete: () =>
             {
                 if (gen != _fullscreenSlideGeneration) return;
