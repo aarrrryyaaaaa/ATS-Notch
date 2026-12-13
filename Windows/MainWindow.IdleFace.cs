@@ -323,11 +323,8 @@ public partial class MainWindow
         }
         if (HeaderDateText != null)
         {
-            string dateText = now.ToString("dddd, dd MMM yyyy", IndonesianHeaderCulture);
-            if (!string.Equals(HeaderDateText.Text, dateText, StringComparison.Ordinal))
-            {
-                HeaderDateText.Text = dateText;
-            }
+            HeaderDateText.Visibility = Visibility.Collapsed;
+            HeaderDateText.Text = string.Empty;
         }
     }
 

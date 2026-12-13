@@ -1239,6 +1239,7 @@
                         </StackPanel>
                         <TextBlock x:Name="HeaderDateText"
                                    Text=""
+                                   Visibility="Collapsed"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Top"
                                    Margin="38,7,0,0"
