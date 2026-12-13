@@ -311,6 +311,11 @@ public partial class MainWindow
             _isAnimating = false;
             _isGreetingActive = false;
             RestorePrivacyDotVisibility();
+            if (ShouldUseAutoHideHandle())
+            {
+                ApplyNotchVisibilityState();
+                return;
+            }
             NotchLiveContent.Visibility = Visibility.Visible;
 
             CollapsedContent.Visibility = Visibility.Visible;
