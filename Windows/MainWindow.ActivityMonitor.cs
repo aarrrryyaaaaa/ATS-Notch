@@ -10,11 +10,8 @@ public partial class MainWindow
 
     private void InitializeSystemActivityMonitor()
     {
-        if (_systemActivityMonitor != null) return;
-        _systemActivityMonitor = new SystemActivityMonitor(Dispatcher);
-        _systemActivityMonitor.ActivityDetected += OnLaptopActivityDetected;
-        _systemActivityMonitor.VolumeKeyPressed += OnSystemVolumeKeyPressed;
-        _systemActivityMonitor.Start(this);
+        // System OSD/activity notifications (volume keys, CapsLock, screenshot, charger) are disabled.
+        return;
     }
 
     private void DisposeSystemActivityMonitor()

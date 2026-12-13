@@ -467,7 +467,6 @@ public partial class MainWindow
     private void InitializeSystemHudMonitor()
     {
         if (_systemHudMonitor != null) return;
-        _windowsVolumeOsdSuppressor ??= new WindowsVolumeOsdSuppressor(Dispatcher);
         _systemHudMonitor = new SystemHudMonitor();
         _systemHudMonitor.MasterVolumeChanged += (vol, muted) =>
         {
@@ -475,10 +474,8 @@ public partial class MainWindow
             Dispatcher.BeginInvoke(() =>
             {
                 if (_cleanedUp) return;
-                _windowsVolumeOsdSuppressor?.SuppressSoon();
                 _currentVolume = vol;
                 _volumeSynced = true;
-                ShowVolumeIndicator(muted ? 0f : vol, isBrightness: false, isMutedOverride: muted);
                 if (_isExpanded)
                 {
                     SetVolumeFill(VolumeBarScale, muted ? 0f : vol, animate: true);
@@ -492,10 +489,7 @@ public partial class MainWindow
             Dispatcher.BeginInvoke(() =>
             {
                 if (_cleanedUp) return;
-                _windowsVolumeOsdSuppressor?.SuppressSoon();
-                RuntimeLog.Log("SYS-HUD", $"Brightness changed -> {percent}%");
                 _currentBrightness = percent;
-                ShowVolumeIndicator(percent / 100f, isBrightness: true, isMutedOverride: false);
             });
         };
         if (_systemHudMonitor.TryGetBrightness(out int initialBright))
