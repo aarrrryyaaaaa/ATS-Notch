@@ -180,6 +180,9 @@ public partial class MainWindow
 
     private bool TryBeginGesture(MouseButtonEventArgs e)
     {
+        if (IsSideDockMode())
+            return false;
+
         if (!_settings.EnableGestureControls)
         {
             RuntimeLog.Log(GestureLogTag, "blocked: EnableGestureControls=false");

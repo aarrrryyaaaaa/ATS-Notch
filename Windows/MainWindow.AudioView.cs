@@ -232,8 +232,8 @@ public partial class MainWindow
             {
                 CancelMediaWidthAnimation();
                 ExpandedContent.Effect = null;
-                ExpandedContent.Width = _expandedWidth - 16;
-                ExpandedContent.Height = _expandedHeight - 10;
+                ExpandedContent.Width = (IsSideDockMode() ? _expandedHeight : _expandedWidth) - 16;
+                ExpandedContent.Height = (IsSideDockMode() ? _expandedWidth : _expandedHeight) - 10;
             },
             onComplete: () =>
             {
@@ -366,7 +366,7 @@ public partial class MainWindow
         {
             if (AudioScrollViewer != null)
             {
-                AudioScrollViewer.Width = _audioViewWidth - 38;
+                AudioScrollViewer.Width = (IsSideDockMode() ? Math.Max(340, _audioViewHeight) : _audioViewWidth) - 38;
                 AudioScrollViewer.HorizontalAlignment = HorizontalAlignment.Left;
                 AudioScrollViewer.VerticalAlignment = VerticalAlignment.Top;
                 AudioScrollViewer.BeginAnimation(OpacityProperty, null);

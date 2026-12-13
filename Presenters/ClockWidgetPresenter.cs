@@ -569,10 +569,12 @@ public sealed class ClockWidgetPresenter : IDisposable
     public void PrepareClockViewContentSize()
     {
         if (_refs.TimerContent == null) return;
+        string dockEdge = (_host.Settings?.DockEdge ?? "top").Trim().ToLowerInvariant();
+        bool isSide = dockEdge is "left" or "right";
         _refs.TimerContent.HorizontalAlignment = HorizontalAlignment.Center;
         _refs.TimerContent.VerticalAlignment = VerticalAlignment.Top;
-        _refs.TimerContent.Width = ClockViewContentWidth;
-        _refs.TimerContent.Height = ClockViewContentHeight;
+        _refs.TimerContent.Width = isSide ? ClockViewContentHeight : ClockViewContentWidth;
+        _refs.TimerContent.Height = isSide ? ClockViewContentWidth : ClockViewContentHeight;
     }
 
     #endregion

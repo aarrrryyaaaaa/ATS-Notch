@@ -66,7 +66,8 @@ public partial class MainWindow
     {
         if (PrayerContent == null || PrayerViewControl == null) return PrayerViewHeight;
         PrayerViewControl.RefreshNow();
-        double contentWidth = Math.Max(0, PrayerViewWidth - PrayerContent.Margin.Left - PrayerContent.Margin.Right);
+        double baseWidth = IsSideDockMode() ? 340 : PrayerViewWidth;
+        double contentWidth = Math.Max(0, baseWidth - PrayerContent.Margin.Left - PrayerContent.Margin.Right);
         PrayerViewControl.Measure(new Size(contentWidth, double.PositiveInfinity));
         return Math.Max(PrayerViewHeight, Math.Ceiling(
             PrayerViewControl.DesiredSize.Height + PrayerContent.Margin.Top + PrayerContent.Margin.Bottom));
@@ -77,10 +78,20 @@ public partial class MainWindow
         if (PrayerContent == null || _cleanedUp) return;
         PrayerViewControl?.ResetAccentPalette();
         double height = MeasurePrayerViewHeight();
-        PrayerContent.Width = PrayerViewWidth - PrayerContent.Margin.Left - PrayerContent.Margin.Right;
-        PrayerContent.Height = Math.Max(0, height - PrayerContent.Margin.Top - PrayerContent.Margin.Bottom);
-        ResizeHostWindowHeight(height);
-        NotchBorder.Height = height;
+        if (IsSideDockMode())
+        {
+            double panelW = Math.Max(340, height);
+            PrayerContent.Width = Math.Max(0, panelW - PrayerContent.Margin.Left - PrayerContent.Margin.Right);
+            PrayerContent.Height = Math.Max(0, PrayerViewWidth - PrayerContent.Margin.Top - PrayerContent.Margin.Bottom);
+            NotchBorder.Height = panelW;
+        }
+        else
+        {
+            PrayerContent.Width = PrayerViewWidth - PrayerContent.Margin.Left - PrayerContent.Margin.Right;
+            PrayerContent.Height = Math.Max(0, height - PrayerContent.Margin.Top - PrayerContent.Margin.Bottom);
+            ResizeHostWindowHeight(height);
+            NotchBorder.Height = height;
+        }
         PrayerViewControl?.PlayEntranceAnimation();
     }
 
