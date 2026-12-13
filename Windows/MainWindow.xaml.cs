@@ -1083,9 +1083,11 @@ public partial class MainWindow : Window
         if (effectiveVisible)
         {
             NotchContainer.Visibility = Visibility.Visible;
-            if (!_isExpanded && !_isMusicExpanded && !_isGreetingActive)
-            {
+            if (!_isGreetingActive)
                 NotchLiveContent.Visibility = Visibility.Visible;
+            if (!_isExpanded && !_isMusicExpanded && !_isGreetingActive &&
+                (NotchBorder.Width < _collapsedWidth - 5 || NotchBorder.Height < _collapsedHeight - 5))
+            {
                 NotchBorder.BeginAnimation(WidthProperty, MakeAnim(_collapsedWidth, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
                 NotchBorder.BeginAnimation(HeightProperty, MakeAnim(_collapsedHeight, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
             }
