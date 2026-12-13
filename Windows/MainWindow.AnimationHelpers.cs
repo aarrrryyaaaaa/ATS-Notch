@@ -416,6 +416,11 @@ public partial class MainWindow
             window.SyncShellCornerRadius(cr);
             window._glassMaterialPresenter.SyncCornerRadius(cr);
             window.UpdateNotchClip();
+            if (window.IsSideDockMode())
+            {
+                if (window.LeftEar != null) window.LeftEar.Visibility = Visibility.Collapsed;
+                if (window.RightEar != null) window.RightEar.Visibility = Visibility.Collapsed;
+            }
         }
     }
 
@@ -448,6 +453,11 @@ public partial class MainWindow
 
     private CornerRadius MakeNotchCornerRadius(double radius)
     {
+        string edge = (_settings.DockEdge ?? "right").Trim().ToLowerInvariant();
+        if (edge == "left")
+            return new CornerRadius(0, radius, radius, 0);
+        if (edge == "right")
+            return new CornerRadius(radius, 0, 0, radius);
         return _settings.EnableDynamicIslandMode
             ? new CornerRadius(radius, radius, radius, radius)
             : new CornerRadius(0, 0, radius, radius);

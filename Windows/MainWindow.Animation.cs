@@ -2051,6 +2051,11 @@ public partial class MainWindow
         NotchBorder.BeginAnimation(HeightProperty, null);
         NotchBorder.Width = _collapsedWidth;
         NotchBorder.Height = _collapsedHeight;
+        if (ShouldUseAutoHideHandle() && !IsMouseOver)
+        {
+            _isFullscreenPeek = false;
+            ApplyNotchVisibilityState();
+        }
 
         RestoreExpandedWindowSize();
         FinalizePendingCameraPreviewTeardown();

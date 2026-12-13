@@ -1127,12 +1127,14 @@ public partial class MainWindow : Window
             NotchLiveContent.Visibility = Visibility.Hidden;
             NotchBorder.MinWidth = 0;
             NotchBorder.MinHeight = 0;
-            string edge = (_settings.DockEdge ?? "right").Trim().ToLowerInvariant();
-            NotchBorder.CornerRadius = edge == "left"
-                ? new CornerRadius(0, 4, 4, 0)
-                : edge == "right"
-                    ? new CornerRadius(4, 0, 0, 4)
-                    : new CornerRadius(0, 0, 4, 4);
+            if (isSideMode)
+            {
+                if (LeftEar != null) LeftEar.Visibility = Visibility.Collapsed;
+                if (RightEar != null) RightEar.Visibility = Visibility.Collapsed;
+            }
+            var handleCr = MakeNotchCornerRadius(4);
+            SyncShellCornerRadius(handleCr);
+            _glassMaterialPresenter.SyncCornerRadius(handleCr);
             double handleW = isSideMode ? 7 : 110;
             double handleH = isSideMode ? 110 : 7;
             NotchBorder.BeginAnimation(WidthProperty, MakeAnim(handleW, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
