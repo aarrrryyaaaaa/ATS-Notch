@@ -284,6 +284,13 @@ public sealed partial class ClipboardTray
         var scroll = FindScrollViewer(Cards);
         if (scroll == null) return;
 
+        if (_isVerticalCardLayout)
+        {
+            double nextY = Math.Clamp(scroll.VerticalOffset - (e.Delta * 0.8), 0, scroll.ScrollableHeight);
+            scroll.ScrollToVerticalOffset(nextY);
+            return;
+        }
+
         if (!_cardsScrollActive)
         {
             _cardsScrollTarget = scroll.HorizontalOffset;

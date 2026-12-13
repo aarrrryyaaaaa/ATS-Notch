@@ -147,6 +147,58 @@ public sealed partial class ClipboardTray : UserControl, IDisposable
         return true;
     }
 
+    private bool _isVerticalCardLayout;
+    private ItemsPanelTemplate? _horizontalCardsPanelTemplate;
+    private ItemsPanelTemplate? _verticalCardsPanelTemplate;
+    private Style? _horizontalCardContainerStyle;
+    private Style? _verticalCardContainerStyle;
+
+    public void SetVerticalCardLayout(bool vertical)
+    {
+        if (_disposed || Cards == null || _isVerticalCardLayout == vertical) return;
+        _isVerticalCardLayout = vertical;
+
+        _horizontalCardsPanelTemplate ??= Cards.ItemsPanel;
+        _horizontalCardContainerStyle ??= Cards.ItemContainerStyle;
+
+        if (vertical)
+        {
+            if (_verticalCardsPanelTemplate == null)
+            {
+                var panelFactory = new FrameworkElementFactory(typeof(VirtualizingStackPanel));
+                panelFactory.SetValue(VirtualizingStackPanel.OrientationProperty, Orientation.Vertical);
+                var tpl = new ItemsPanelTemplate(panelFactory);
+                tpl.Seal();
+                _verticalCardsPanelTemplate = tpl;
+            }
+
+            if (_verticalCardContainerStyle == null && _horizontalCardContainerStyle != null)
+            {
+                var style = new Style(typeof(ListBoxItem), _horizontalCardContainerStyle);
+                style.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(0, 6, 0, 6)));
+                style.Setters.Add(new Setter(FrameworkElement.HeightProperty, 134.0));
+                style.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center));
+                style.Seal();
+                _verticalCardContainerStyle = style;
+            }
+
+            Cards.ItemsPanel = _verticalCardsPanelTemplate;
+            if (_verticalCardContainerStyle != null)
+                Cards.ItemContainerStyle = _verticalCardContainerStyle;
+            ScrollViewer.SetHorizontalScrollBarVisibility(Cards, ScrollBarVisibility.Disabled);
+            ScrollViewer.SetVerticalScrollBarVisibility(Cards, ScrollBarVisibility.Hidden);
+        }
+        else
+        {
+            if (_horizontalCardsPanelTemplate != null)
+                Cards.ItemsPanel = _horizontalCardsPanelTemplate;
+            if (_horizontalCardContainerStyle != null)
+                Cards.ItemContainerStyle = _horizontalCardContainerStyle;
+            ScrollViewer.SetHorizontalScrollBarVisibility(Cards, ScrollBarVisibility.Hidden);
+            ScrollViewer.SetVerticalScrollBarVisibility(Cards, ScrollBarVisibility.Disabled);
+        }
+    }
+
     public ClipboardTray()
     {
         InitializeComponent();

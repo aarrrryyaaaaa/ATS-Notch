@@ -447,7 +447,7 @@ public partial class MainWindow : Window
             if (IsKeyboardFocusWithin) return;
             _hoverCollapseTimer.Interval = TimeSpan.FromMilliseconds(_settings.HoverCollapseDelay);
 
-            if (_isDebugViewLocked || _isSecondaryView || _spotlightMorphSessionActive || _spotlightMorphOwnsNotchVisibility) return;
+            if (_isDebugViewLocked || (_isSecondaryView && !IsSideDockMode()) || _spotlightMorphSessionActive || _spotlightMorphOwnsNotchVisibility) return;
             if (_isExpanded && !NotchWrapper.IsMouseOver)
             {
                 if (DateTime.UtcNow < _suppressHoverCollapseUntilUtc)
@@ -1346,15 +1346,17 @@ public partial class MainWindow : Window
     {
         _collapsedWidth = GetCollapsedWidth();
         _collapsedHeight = GetCollapsedHeight();
-        _expandedHeight = IsSideDockMode()
+        bool isSide = IsSideDockMode();
+        _expandedHeight = isSide
             ? 340
             : (_settings.EnableDynamicIslandMode ? 154 : 147);
         if (SecondaryContent != null)
         {
-            SecondaryContent.Width = IsSideDockMode()
+            SecondaryContent.Width = isSide
                 ? Math.Max(0, 340 - SecondaryContent.Margin.Left - SecondaryContent.Margin.Right)
                 : Math.Max(0, ClipboardTrayWidth - 16);
         }
+        ClipboardTrayView?.SetVerticalCardLayout(isSide);
     }
 
     private void PositionAtTop()
@@ -2077,10 +2079,12 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_isExpanded && !_isAnimating && !_isSecondaryView)
+        if (_isExpanded && !_isAnimating && (!_isSecondaryView || IsSideDockMode()))
         {
             double remainingGrace = (_suppressHoverCollapseUntilUtc - DateTime.UtcNow).TotalMilliseconds;
-            double delayMs = Math.Max(_settings.HoverCollapseDelay, remainingGrace > 0 ? remainingGrace + 50 : 0);
+            double delayMs = IsSideDockMode()
+                ? (remainingGrace > 0 ? remainingGrace + 50 : 60)
+                : Math.Max(_settings.HoverCollapseDelay, remainingGrace > 0 ? remainingGrace + 50 : 0);
 
             RuntimeLog.Log("COLLAPSE-HOVER",
                 $"MouseLeave -> starting hoverCollapseTimer: interval={delayMs:F0}ms " +
