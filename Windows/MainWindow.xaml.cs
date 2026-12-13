@@ -1094,13 +1094,13 @@ public partial class MainWindow : Window
             NotchContainer.Visibility = Visibility.Visible;
             if (!_isGreetingActive)
                 NotchLiveContent.Visibility = Visibility.Visible;
-            if (!_isExpanded && !_isMusicExpanded && !_isGreetingActive &&
+            if (!isSideMode && !_isExpanded && !_isMusicExpanded && !_isGreetingActive &&
                 (NotchBorder.Width < _collapsedWidth - 5 || NotchBorder.Height < _collapsedHeight - 5))
             {
                 NotchBorder.BeginAnimation(WidthProperty, MakeAnim(_collapsedWidth, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
                 NotchBorder.BeginAnimation(HeightProperty, MakeAnim(_collapsedHeight, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
             }
-            if (wasCollapsed || currentY > 0 || currentY < -slideDistance)
+            if (!isSideMode && (wasCollapsed || currentY > 0 || currentY < -slideDistance))
             {
                 NotchContainerTranslate.Y = -slideDistance;
                 NotchContainer.Opacity = 0;
@@ -2008,6 +2008,12 @@ public partial class MainWindow : Window
         }
         _hoverCollapseTimer.Stop();
         _hoverCollapseTimer.Interval = TimeSpan.FromMilliseconds(_settings.HoverCollapseDelay);
+        if (IsSideDockMode())
+        {
+            if (!_isExpanded && !_isAnimating && !_isGreetingActive)
+                ExpandNotch();
+            return;
+        }
         AnimateNotchHover(true);
         QueueHoverExpand();
     }

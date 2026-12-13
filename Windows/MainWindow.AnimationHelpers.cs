@@ -21,6 +21,7 @@ public partial class MainWindow
 
     private void AnimateNotchHover(bool isHovered)
     {
+        if (IsSideDockMode()) return;
         if (!_isExpanded)
         {
             _isNotchEdgeHovered = isHovered;
