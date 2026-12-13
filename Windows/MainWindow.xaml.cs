@@ -1131,14 +1131,32 @@ public partial class MainWindow : Window
             {
                 if (LeftEar != null) LeftEar.Visibility = Visibility.Collapsed;
                 if (RightEar != null) RightEar.Visibility = Visibility.Collapsed;
+                if (LeftShadowEar != null) LeftShadowEar.Visibility = Visibility.Collapsed;
+                if (RightShadowEar != null) RightShadowEar.Visibility = Visibility.Collapsed;
             }
             var handleCr = MakeNotchCornerRadius(4);
             SyncShellCornerRadius(handleCr);
             _glassMaterialPresenter.SyncCornerRadius(handleCr);
             double handleW = isSideMode ? 7 : 110;
             double handleH = isSideMode ? 110 : 7;
-            NotchBorder.BeginAnimation(WidthProperty, MakeAnim(handleW, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
-            NotchBorder.BeginAnimation(HeightProperty, MakeAnim(handleH, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps));
+            double fromW = double.IsFinite(NotchBorder.ActualWidth) && NotchBorder.ActualWidth > 0 ? NotchBorder.ActualWidth : handleW;
+            double fromH = double.IsFinite(NotchBorder.ActualHeight) && NotchBorder.ActualHeight > 0 ? NotchBorder.ActualHeight : handleH;
+            NotchBorder.BeginAnimation(WidthProperty, null);
+            NotchBorder.BeginAnimation(HeightProperty, null);
+            NotchBorder.Width = fromW;
+            NotchBorder.Height = fromH;
+            var wAnim = MakeAnim(fromW, handleW, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps);
+            var hAnim = MakeAnim(fromH, handleH, TimeSpan.FromMilliseconds(220), _easeExpOut6, VNotch.Services.AnimationConfig.TargetFps);
+            hAnim.Completed += (_, _) =>
+            {
+                if (gen != _fullscreenSlideGeneration) return;
+                NotchBorder.BeginAnimation(WidthProperty, null);
+                NotchBorder.BeginAnimation(HeightProperty, null);
+                NotchBorder.Width = handleW;
+                NotchBorder.Height = handleH;
+            };
+            NotchBorder.BeginAnimation(WidthProperty, wAnim);
+            NotchBorder.BeginAnimation(HeightProperty, hAnim);
             AnimateNotchFade(toOpacity: 0.45, durationMs: NotchHideFadeDurationMs, easeOut: false);
             AnimateNotchSlide(toY: 0, durationMs: NotchHideSlideDurationMs, easeOut: false, onComplete: () =>
             {
@@ -1340,8 +1358,16 @@ public partial class MainWindow : Window
                     NotchWrapper.VerticalAlignment = VerticalAlignment.Center;
                     NotchWrapper.Margin = new Thickness(0);
                 }
+                if (NotchShadowWrapper != null)
+                {
+                    NotchShadowWrapper.HorizontalAlignment = HorizontalAlignment.Left;
+                    NotchShadowWrapper.VerticalAlignment = VerticalAlignment.Center;
+                    NotchShadowWrapper.Margin = new Thickness(0);
+                }
                 if (LeftEar != null) LeftEar.Visibility = Visibility.Collapsed;
                 if (RightEar != null) RightEar.Visibility = Visibility.Collapsed;
+                if (LeftShadowEar != null) LeftShadowEar.Visibility = Visibility.Collapsed;
+                if (RightShadowEar != null) RightShadowEar.Visibility = Visibility.Collapsed;
                 if (NotchBorder != null) NotchBorder.CornerRadius = new CornerRadius(0, 16, 16, 0);
             }
             else if (edge == "right")
@@ -1354,8 +1380,16 @@ public partial class MainWindow : Window
                     NotchWrapper.VerticalAlignment = VerticalAlignment.Center;
                     NotchWrapper.Margin = new Thickness(0);
                 }
+                if (NotchShadowWrapper != null)
+                {
+                    NotchShadowWrapper.HorizontalAlignment = HorizontalAlignment.Right;
+                    NotchShadowWrapper.VerticalAlignment = VerticalAlignment.Center;
+                    NotchShadowWrapper.Margin = new Thickness(0);
+                }
                 if (LeftEar != null) LeftEar.Visibility = Visibility.Collapsed;
                 if (RightEar != null) RightEar.Visibility = Visibility.Collapsed;
+                if (LeftShadowEar != null) LeftShadowEar.Visibility = Visibility.Collapsed;
+                if (RightShadowEar != null) RightShadowEar.Visibility = Visibility.Collapsed;
                 if (NotchBorder != null) NotchBorder.CornerRadius = new CornerRadius(16, 0, 0, 16);
             }
             else
@@ -1367,9 +1401,16 @@ public partial class MainWindow : Window
                     NotchWrapper.HorizontalAlignment = HorizontalAlignment.Center;
                     NotchWrapper.VerticalAlignment = VerticalAlignment.Top;
                 }
+                if (NotchShadowWrapper != null)
+                {
+                    NotchShadowWrapper.HorizontalAlignment = HorizontalAlignment.Center;
+                    NotchShadowWrapper.VerticalAlignment = VerticalAlignment.Top;
+                }
                 Visibility earVis = _settings.EnableDynamicIslandMode ? Visibility.Collapsed : Visibility.Visible;
                 if (LeftEar != null) LeftEar.Visibility = earVis;
                 if (RightEar != null) RightEar.Visibility = earVis;
+                if (LeftShadowEar != null) LeftShadowEar.Visibility = earVis;
+                if (RightShadowEar != null) RightShadowEar.Visibility = earVis;
             }
         }
 
