@@ -89,12 +89,23 @@ public partial class MainWindow : IClockWidgetHost
 
     private void PrepareClockViewContentSize() => EnsureClockWidgetPresenterLoaded().PrepareClockViewContentSize();
 
-    private void ApplyClockViewWindowSize() => EnsureClockWidgetPresenterLoaded().ApplyClockViewWindowSize();
+    private void ApplyClockViewWindowSize()
+    {
+        if (IsSideDockMode()) return;
+        EnsureClockWidgetPresenterLoaded().ApplyClockViewWindowSize();
+    }
 
-    private void RestoreExpandedWindowSize() => EnsureClockWidgetPresenterLoaded().RestoreExpandedWindowSize();
+    private void RestoreExpandedWindowSize()
+    {
+        if (IsSideDockMode()) return;
+        EnsureClockWidgetPresenterLoaded().RestoreExpandedWindowSize();
+    }
 
     private void ResizeHostWindowHeight(double notchHeightDip)
-        => EnsureClockWidgetPresenterLoaded().ResizeHostWindowHeight(notchHeightDip);
+    {
+        if (IsSideDockMode()) return;
+        EnsureClockWidgetPresenterLoaded().ResizeHostWindowHeight(notchHeightDip);
+    }
 
 #pragma warning disable S107 // WPF notch resize transition requires source, target, timing, and callback parameters
     private void AnimateClockViewNotchResize(double fromWidth, double fromHeight,

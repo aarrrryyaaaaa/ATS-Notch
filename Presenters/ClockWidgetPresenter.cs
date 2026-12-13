@@ -585,6 +585,10 @@ public sealed class ClockWidgetPresenter : IDisposable
 
     public void ResizeHostWindowHeight(double notchHeightDip, bool allowShrink = false)
     {
+        string dockEdge = (_host.Settings?.DockEdge ?? "top").Trim().ToLowerInvariant();
+        if (dockEdge is "left" or "right")
+            return;
+
         double dpiScale = VisualTreeHelper.GetDpi(_refs.Window).DpiScaleX;
         if (dpiScale <= 0) dpiScale = 1.0;
 
