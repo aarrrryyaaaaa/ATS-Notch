@@ -1791,6 +1791,11 @@
                                                 <TextBlock Text="Posisi ATS-Notch &amp; Auto-Hide" Style="{StaticResource SettingTitleText}"/>
                                                 <TextBlock Text="Pilih posisi bar di tepi samping kanan, kiri, atau atas layar. Otomatis sembunyi menjadi garis tipis saat tidak di-hover."
                                                            Style="{StaticResource SettingHintText}" Margin="0,3,0,8" TextWrapping="Wrap"/>
+                                                <CheckBox x:Name="NotchDockSideToggle"
+                                                          Content="Letakkan notch di sebelah kiri (Off = sebelah kanan)"
+                                                          Margin="0,0,0,8"
+                                                          Checked="NotchDockSideToggle_Changed"
+                                                          Unchecked="NotchDockSideToggle_Changed"/>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,8">
                                                     <TextBlock Text="Posisi:" Style="{StaticResource SettingHintText}" VerticalAlignment="Center" Margin="0,0,12,0"/>
                                                     <ComboBox x:Name="NotchDockEdgeCombo" Width="195" SelectionChanged="NotchDockEdge_SelectionChanged">

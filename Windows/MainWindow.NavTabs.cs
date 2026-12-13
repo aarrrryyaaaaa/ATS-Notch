@@ -632,8 +632,6 @@ public partial class MainWindow
             _settingsService.SaveAsync(_settings).SafeFireAndForget("SETTINGS-SAVE");
         }
 
-        // Home/Media is always kept visible
-        visibleTokens.Add("Media");
         if (_settings.HideCamera) visibleTokens.Remove("Camera");
         else visibleTokens.Add("Camera");
         if (_settings.EnableAiUsageMonitoring) visibleTokens.Add("AiUsage");
@@ -646,15 +644,22 @@ public partial class MainWindow
             }
         }
 
-        // If the active view's tab was just disabled, return gracefully to Home
-        if ((_isAudioView && !visibleTokens.Contains("AudioMixer")) ||
+        // If the active view's tab was just disabled, return gracefully to the first visible tab
+        bool isMediaHomeActive = _isExpanded && !_isAudioView && !_isTimerView && !_isSecondaryView &&
+                                 !_isCameraView && !_isPrayerView && !_isAiUsageView;
+        if ((isMediaHomeActive && !visibleTokens.Contains("Media")) ||
+            (_isAudioView && !visibleTokens.Contains("AudioMixer")) ||
             (_isTimerView && !visibleTokens.Contains("Timer")) ||
             (_isSecondaryView && !visibleTokens.Contains("Secondary")) ||
             (_isCameraView && !visibleTokens.Contains("Camera")) ||
             (_isPrayerView && !visibleTokens.Contains("Prayer")) ||
             (_isAiUsageView && !visibleTokens.Contains("AiUsage")))
         {
-            NavigateToNotchView(NotchView.Media);
+            var fallbackTabs = GetActiveTabSequence();
+            if (fallbackTabs.Count > 0)
+            {
+                NavigateToNotchView(fallbackTabs[0]);
+            }
         }
 
         ResetAllNavTabTransforms();
@@ -684,7 +689,7 @@ public partial class MainWindow
 
         if (sequence.Count == 0)
         {
-            sequence.Add(NotchView.Media);
+            sequence.Add(NotchView.Secondary);
         }
 
         return sequence;

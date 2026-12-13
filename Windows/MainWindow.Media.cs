@@ -894,18 +894,39 @@ public partial class MainWindow
                     }
                 }
 
-                if (!_isClipboardPeekActive)
+                if (ShouldUseAutoHideHandle())
+                {
+                    MusicCompactContent.BeginAnimation(OpacityProperty, null);
+                    MusicCompactContent.Visibility = Visibility.Collapsed;
+                    MusicCompactContent.Opacity = 0;
+                    CollapsedContent.BeginAnimation(OpacityProperty, null);
+                    CollapsedContent.Visibility = Visibility.Collapsed;
+                    CollapsedContent.Opacity = 0;
+                }
+                else if (!_isClipboardPeekActive)
                 {
                     FadeSwitch(CollapsedContent, MusicCompactContent);
                 }
             }
             else
             {
-                PlayCompactThumbnailExitAnimation(() =>
+                if (ShouldUseAutoHideHandle())
                 {
-                    if (_isMusicCompactMode) return;
-                    FadeSwitch(MusicCompactContent, CollapsedContent);
-                });
+                    MusicCompactContent.BeginAnimation(OpacityProperty, null);
+                    MusicCompactContent.Visibility = Visibility.Collapsed;
+                    MusicCompactContent.Opacity = 0;
+                    CollapsedContent.BeginAnimation(OpacityProperty, null);
+                    CollapsedContent.Visibility = Visibility.Collapsed;
+                    CollapsedContent.Opacity = 0;
+                }
+                else
+                {
+                    PlayCompactThumbnailExitAnimation(() =>
+                    {
+                        if (_isMusicCompactMode) return;
+                        FadeSwitch(MusicCompactContent, CollapsedContent);
+                    });
+                }
             }
         }
         else

@@ -84,6 +84,12 @@ public partial class MainWindow
     {
         if (_isExpanded || _isAnimating ||
             !_compactPillArbiter.CanRestoreMedia(_compactPillArbiter.Revision)) return;
+        if (ShouldUseAutoHideHandle())
+        {
+            HideCompactSurface(MusicCompactContent);
+            HideCompactSurface(CollapsedContent);
+            return;
+        }
         EnforceCompactPresentationOwner();
         AnimateCompactWidth(_collapsedWidth, _dur350, _easeExpOut6, 0);
         NotchBorder.BeginAnimation(HeightProperty, null);

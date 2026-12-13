@@ -1242,6 +1242,23 @@ public partial class MainWindow
         };
         VolumeIndicatorContainer.BeginAnimation(OpacityProperty, fadeOut);
 
+        if (ShouldUseAutoHideHandle())
+        {
+            if (MusicCompactContent != null)
+            {
+                MusicCompactContent.BeginAnimation(OpacityProperty, null);
+                MusicCompactContent.Opacity = 0;
+                MusicCompactContent.Visibility = Visibility.Collapsed;
+            }
+            if (CollapsedContent != null)
+            {
+                CollapsedContent.BeginAnimation(OpacityProperty, null);
+                CollapsedContent.Opacity = 0;
+                CollapsedContent.Visibility = Visibility.Collapsed;
+            }
+            return;
+        }
+
         if (!_isClipboardPeekActive && _isMusicCompactMode)
         {
             CompactThumbnailBorder.Visibility = Visibility.Visible;
@@ -1271,6 +1288,23 @@ public partial class MainWindow
                 CompactThumbnailScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
                 CompactThumbnailScale.ScaleX = CompactThumbnailScale.ScaleY = 1.0;
             }
+        }
+
+        if (ShouldUseAutoHideHandle())
+        {
+            if (MusicCompactContent != null)
+            {
+                MusicCompactContent.BeginAnimation(OpacityProperty, null);
+                MusicCompactContent.Opacity = 0;
+                MusicCompactContent.Visibility = Visibility.Collapsed;
+            }
+            if (CollapsedContent != null)
+            {
+                CollapsedContent.BeginAnimation(OpacityProperty, null);
+                CollapsedContent.Opacity = 0;
+                CollapsedContent.Visibility = Visibility.Collapsed;
+            }
+            return;
         }
 
         if (!_isClipboardPeekActive && _isMusicCompactMode)

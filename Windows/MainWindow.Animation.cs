@@ -1727,10 +1727,12 @@ public partial class MainWindow
 
     private VNotch.Models.NotchView DetermineTargetExpandedView()
     {
+        var activeTabs = GetActiveTabSequence();
+        var fallbackView = activeTabs.Count > 0 ? activeTabs[0] : VNotch.Models.NotchView.Secondary;
 
         if (_settings.ReopenLastViewOnExpand)
         {
-            return _lastExpandedViewBeforeCollapse switch
+            var lastView = _lastExpandedViewBeforeCollapse switch
             {
                 LastExpandedView.Timer => VNotch.Models.NotchView.Timer,
                 LastExpandedView.Secondary => VNotch.Models.NotchView.Secondary,
@@ -1740,8 +1742,10 @@ public partial class MainWindow
                 LastExpandedView.AiUsage => VNotch.Models.NotchView.AiUsage,
                 _ => VNotch.Models.NotchView.Media
             };
+            if (activeTabs.Contains(lastView))
+                return lastView;
         }
-        return VNotch.Models.NotchView.Media;
+        return fallbackView;
     }
 
     private void AnimateAuxiliaryViewCollapse(FrameworkElement content, int generation)
@@ -2057,8 +2061,20 @@ public partial class MainWindow
         NotchBorder.BeginAnimation(HeightProperty, null);
         NotchBorder.Width = _collapsedWidth;
         NotchBorder.Height = _collapsedHeight;
-        if (ShouldUseAutoHideHandle() && !IsMouseOver)
+        if (ShouldUseAutoHideHandle())
         {
+            if (CollapsedContent != null)
+            {
+                CollapsedContent.BeginAnimation(OpacityProperty, null);
+                CollapsedContent.Opacity = 0;
+                CollapsedContent.Visibility = Visibility.Collapsed;
+            }
+            if (MusicCompactContent != null)
+            {
+                MusicCompactContent.BeginAnimation(OpacityProperty, null);
+                MusicCompactContent.Opacity = 0;
+                MusicCompactContent.Visibility = Visibility.Collapsed;
+            }
             _isFullscreenPeek = false;
             ApplyNotchVisibilityState();
         }
@@ -2289,12 +2305,20 @@ public partial class MainWindow
         MediaBackground.BeginAnimation(OpacityProperty, fadeOutBlurAnim);
         MediaBackground2.BeginAnimation(OpacityProperty, fadeOutBlurAnim);
 
+        bool autoHideCollapse = ShouldUseAutoHideHandle();
         FrameworkElement contentToShow = _isMusicCompactMode ? MusicCompactContent : CollapsedContent;
         FrameworkElement contentToHide = _isMusicCompactMode ? CollapsedContent : MusicCompactContent;
 
         contentToHide.BeginAnimation(OpacityProperty, null);
         contentToHide.Visibility = Visibility.Collapsed;
         contentToHide.Opacity = 0;
+
+        if (autoHideCollapse)
+        {
+            contentToShow.BeginAnimation(OpacityProperty, null);
+            contentToShow.Visibility = Visibility.Collapsed;
+            contentToShow.Opacity = 0;
+        }
 
         bool skipContentZoom = _isMusicCompactMode;
         var showGroup = new TransformGroup();
@@ -2316,7 +2340,7 @@ public partial class MainWindow
 
         bool suppressCompactThumbnailMotion = IsCountdownCompletionVisualActive;
         bool animateCompactThumbnailRevealOnCollapse = false;
-        if (!AnimationConfig.ReduceMotion && _isMusicCompactMode && !suppressCompactThumbnailMotion)
+        if (!autoHideCollapse && !AnimationConfig.ReduceMotion && _isMusicCompactMode && !suppressCompactThumbnailMotion)
         {
             if (_lastExpandedViewBeforeCollapse == LastExpandedView.Primary && ThumbnailImage.Source != null)
             {
@@ -2356,9 +2380,9 @@ public partial class MainWindow
             },
             TargetView: VNotch.Models.NotchView.Compact,
             TargetShape: _isMusicCompactMode ? VNotch.Controllers.NotchShapeState.MusicCollapsing : VNotch.Controllers.NotchShapeState.Collapsing,
-            TargetWidth: _collapsedWidth,
-            TargetHeight: _collapsedHeight,
-            TargetCornerRadius: _cornerRadiusCollapsed,
+            TargetWidth: autoHideCollapse ? 110 : _collapsedWidth,
+            TargetHeight: autoHideCollapse ? 7 : _collapsedHeight,
+            TargetCornerRadius: autoHideCollapse ? 4.0 : _cornerRadiusCollapsed,
             Motion: motion
         );
 
@@ -2388,7 +2412,7 @@ public partial class MainWindow
             AnimateCornerRadius(_cornerRadiusCollapsed, TimeSpan.FromMilliseconds(400));
         }
 
-        if (_notchContentPresenter != null)
+        if (!autoHideCollapse && _notchContentPresenter != null)
         {
             var contentPlan = plan;
             _notchContentPresenter.TransitionContent(contentPlan, _ => { });
@@ -2415,10 +2439,13 @@ public partial class MainWindow
         expandedTranslate.BeginAnimation(TranslateTransform.YProperty, slideOutAnim);
         ExpandedContentBlur.Radius = 0;
 
-        contentToShow.Visibility = Visibility.Visible;
-        contentToShow.BeginAnimation(OpacityProperty, fadeInAnim);
-        showScale.BeginAnimation(ScaleTransform.ScaleXProperty, springShow);
-        showScale.BeginAnimation(ScaleTransform.ScaleYProperty, springShow);
+        if (!autoHideCollapse)
+        {
+            contentToShow.Visibility = Visibility.Visible;
+            contentToShow.BeginAnimation(OpacityProperty, fadeInAnim);
+            showScale.BeginAnimation(ScaleTransform.ScaleXProperty, springShow);
+            showScale.BeginAnimation(ScaleTransform.ScaleYProperty, springShow);
+        }
 
         if (_isMusicCompactMode)
             MusicCompactContentBlur.Radius = 0;

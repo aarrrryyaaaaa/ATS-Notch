@@ -213,32 +213,57 @@ public partial class SettingsWindow
         PushKeyboardRgbLive();
     }
 
+    private bool _isSyncingDockEdgeControls;
+
     private void SelectNotchDockEdge(string? edge)
     {
-        if (NotchDockEdgeCombo == null) return;
         string target = (edge ?? "right").Trim().ToLowerInvariant();
-        foreach (var item in NotchDockEdgeCombo.Items)
+        _isSyncingDockEdgeControls = true;
+        try
         {
-            if (item is ComboBoxItem cbi && string.Equals(cbi.Tag as string, target, StringComparison.OrdinalIgnoreCase))
+            if (NotchDockSideToggle != null)
             {
-                NotchDockEdgeCombo.SelectedItem = cbi;
-                return;
+                NotchDockSideToggle.IsChecked = target == "left";
             }
+            if (NotchDockEdgeCombo == null) return;
+            foreach (var item in NotchDockEdgeCombo.Items)
+            {
+                if (item is ComboBoxItem cbi && string.Equals(cbi.Tag as string, target, StringComparison.OrdinalIgnoreCase))
+                {
+                    NotchDockEdgeCombo.SelectedItem = cbi;
+                    return;
+                }
+            }
+            if (NotchDockEdgeCombo.Items.Count > 0) NotchDockEdgeCombo.SelectedIndex = 0;
         }
-        if (NotchDockEdgeCombo.Items.Count > 0) NotchDockEdgeCombo.SelectedIndex = 0;
+        finally
+        {
+            _isSyncingDockEdgeControls = false;
+        }
     }
 
     private string GetSelectedNotchDockEdge()
     {
         if (NotchDockEdgeCombo?.SelectedItem is ComboBoxItem cbi && cbi.Tag is string tag && !string.IsNullOrWhiteSpace(tag))
             return tag.Trim().ToLowerInvariant();
-        return "right";
+        return NotchDockSideToggle?.IsChecked == true ? "left" : "right";
+    }
+
+    private void NotchDockSideToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_isLoadingSettings || _isSyncingDockEdgeControls) return;
+        string edge = NotchDockSideToggle?.IsChecked == true ? "left" : "right";
+        _settings.DockEdge = edge;
+        SelectNotchDockEdge(edge);
+        PushLivePreview();
     }
 
     private void NotchDockEdge_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_isLoadingSettings) return;
-        _settings.DockEdge = GetSelectedNotchDockEdge();
+        if (_isLoadingSettings || _isSyncingDockEdgeControls) return;
+        string edge = GetSelectedNotchDockEdge();
+        _settings.DockEdge = edge;
+        SelectNotchDockEdge(edge);
         PushLivePreview();
     }
 

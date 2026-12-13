@@ -163,6 +163,12 @@ public partial class SettingsWindow
 
     private void UpdateNavTabVisibility(HashSet<string> visibleTokens, string token, bool isVisible)
     {
+        if (!isVisible && visibleTokens.Count <= 1 && visibleTokens.Contains(token))
+        {
+            PopulateNavTabsSettings();
+            return;
+        }
+
         if (isVisible) visibleTokens.Add(token);
         else visibleTokens.Remove(token);
 
@@ -200,7 +206,6 @@ public partial class SettingsWindow
         var visibleTokens = new HashSet<string>(
             ParseUniqueTabTokens(_settings.VisibleNavTabs),
             StringComparer.OrdinalIgnoreCase);
-        visibleTokens.Add(NavTabMedia);
         if (_settings.HideCamera) visibleTokens.Remove("Camera");
         else visibleTokens.Add("Camera");
 
@@ -236,7 +241,7 @@ public partial class SettingsWindow
             var check = new CheckBox
             {
                 IsChecked = visibleTokens.Contains(token),
-                IsEnabled = !string.Equals(token, NavTabMedia, StringComparison.OrdinalIgnoreCase),
+                IsEnabled = true,
                 Margin = new Thickness(0, 0, 10, 0),
                 VerticalAlignment = VerticalAlignment.Center
             };

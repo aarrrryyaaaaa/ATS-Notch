@@ -1094,6 +1094,21 @@ public partial class MainWindow : Window
             NotchContainer.Visibility = Visibility.Visible;
             if (!_isGreetingActive)
                 NotchLiveContent.Visibility = Visibility.Visible;
+            if (autoHideMode)
+            {
+                if (CollapsedContent != null)
+                {
+                    CollapsedContent.BeginAnimation(OpacityProperty, null);
+                    CollapsedContent.Opacity = 0;
+                    CollapsedContent.Visibility = Visibility.Collapsed;
+                }
+                if (MusicCompactContent != null)
+                {
+                    MusicCompactContent.BeginAnimation(OpacityProperty, null);
+                    MusicCompactContent.Opacity = 0;
+                    MusicCompactContent.Visibility = Visibility.Collapsed;
+                }
+            }
             if (!isSideMode && !_isExpanded && !_isMusicExpanded && !_isGreetingActive &&
                 (NotchBorder.Width < _collapsedWidth - 5 || NotchBorder.Height < _collapsedHeight - 5))
             {
