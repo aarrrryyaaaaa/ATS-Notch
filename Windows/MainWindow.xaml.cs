@@ -1056,6 +1056,9 @@ public partial class MainWindow : Window
         bool translucentFullscreen = !effectiveVisible && _isNotchVisible && _isHiddenByFullscreen;
         _transitionCoordinator.SetEffectivelyVisible(effectiveVisible || translucentFullscreen, "ApplyNotchVisibilityState");
 
+        if (effectiveVisible && !_isGreetingActive)
+            NotchLiveContent.Visibility = Visibility.Visible;
+
         if (effectiveVisible == _fullscreenSlideVisible && !translucentFullscreen && !_isFullscreenSlideAnimating) return;
 
         int gen = ++_fullscreenSlideGeneration;
@@ -1908,6 +1911,7 @@ public partial class MainWindow : Window
         if (_isHiddenByFullscreen && !_isFullscreenPeek)
         {
             _isFullscreenPeek = true;
+            if (!_isGreetingActive) NotchLiveContent.Visibility = Visibility.Visible;
             ApplyNotchVisibilityState();
         }
         _hoverCollapseTimer.Stop();
